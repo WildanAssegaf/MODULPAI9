@@ -31,6 +31,9 @@ input,select,textarea{width:100%;min-height:48px;margin:6px 0;padding:10px 12px;
 .p1{background:linear-gradient(#e3c55a,#c9a227)}.p2{background:linear-gradient(#e8ecf2,#aeb6c4)}.p3{background:linear-gradient(#e0a878,#b8733c)}
 .rk{margin:0;padding:8px 10px;border-bottom:1px solid var(--ln)}.rk.me{background:#c9a22722;border-radius:8px}
 body.qz #app :not(textarea):not(input):not(select):not(option){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+header{padding:4px 10px;border-radius:0 0 16px 16px;box-shadow:0 4px 14px -8px #0b3a6b}
+.br{font-size:1rem}.ic{width:36px;height:36px;border-radius:12px;font-size:1rem}
+nav a{padding:10px 16px}header nav{margin-top:6px}
 #toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:9;padding:12px;border-radius:12px;background:var(--hd);color:#fff;border:1px solid var(--gd);text-align:center}
 /* Tema: Mihrab dan rantai berlian */
 :root{--bg:#f1ead6;--cd:#fbf8ee;--ink:#10213f;--mut:#5f6b82;--hd:#0a1a35;--ac:#0b3a5b;--em:#0e7c5c;--gd:#b8921c;--ln:#dccfa8}
@@ -231,11 +234,51 @@ async function lmCek(){const L=LMS,x=L.qs[L.i],a=ga(x.q,0);if(a===-1)return toas
 function lmEnd(){const L=LMS,p=Math.round(L.sc/L.qs.length*100);
  $('#app').innerHTML=`<div class="c hero"><h2>Selesai berlatih!</h2><p>Benar ${L.ok} dari ${L.qs.length} soal · ${p}%</p><p>Skor ini hanya untuk belajar. Tidak masuk nilai dan tidak menambah XP.</p></div><button class="b g" onclick="lmAgain()">Ulangi dengan soal baru</button><button class="b" onclick="go('lm')">Ubah pengaturan</button><button class="b o" onclick="go('bab',${L.bab})">Baca materi Bab ${L.bab}</button>`}
 function lmAgain(){const L=LMS;LMS={bab:L.bab,kat:L.kat,n:L.n,qs:shf(lmPool(L.bab,L.kat)).slice(0,L.n),i:0,ok:0,sc:0};lmQ()}
+/* Sertifikat dan transkrip (unduh PDF 2 halaman) */
+const CERT={guru:'Wildan Azza Assegaf, S.Pd',nip:'199907142024211002'};
+const certOk=()=>[1,2,3,4,5].every(b=>P(b).m&&P(b).l&&+P(b).n>=KKM);
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const tglNow=()=>new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+const cf=(w,s)=>`${w} ${s}px Cairo,sans-serif`;
+function ft(c,t,x,y,max,size){let s=size;c.font=cf(700,s);while(c.measureText(t).width>max&&s>10){s--;c.font=cf(700,s)}c.fillText(t,x,y)}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function certCard(){const n=[1,2,3,4,5].filter(b=>P(b).m&&P(b).l&&+P(b).n>=KKM).length;
+ return `<div class="c"><h3>🎓 Sertifikat Bab 1 – 5</h3><p class="mut">Syarat: selesaikan materi dan ulangan harian (nilai minimal ${KKM}) untuk Bab 1 sampai 5.</p><div class="pg"><i style="width:${n*20}%"></i></div><p class="mut"><small>${n} dari 5 bab selesai</small></p>${certOk()?'<button class="b g" onclick="unduhSert()">⬇ Unduh Sertifikat dan Transkrip</button>':'<button class="b o" disabled>🔒 Belum memenuhi syarat</button>'}</div>`}
+async function certPage(){const im=await loadImg('sertifikat.webp'),cv=document.createElement('canvas');cv.width=1536;cv.height=1024;const c=cv.getContext('2d');c.drawImage(im,0,0);
+ c.fillStyle='#15305c';c.textAlign='center';ft(c,S.nama,785,486,740,48);ft(c,tglNow(),1100,860,190,24);
+ c.strokeStyle='#15305c';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(925,943);c.lineTo(1195,943);c.stroke();
+ ft(c,CERT.guru,1060,966,290,24);c.font=cf(600,15);c.fillText('NIP. '+CERT.nip,1060,986);return cv}
+async function transPage(){const im=await loadImg('latar-transkrip.webp'),cv=document.createElement('canvas');cv.width=1536;cv.height=1024;const c=cv.getContext('2d');c.drawImage(im,0,0);
+ const NV='#15305c',tg=tglNow(),rows=[1,2,3,4,5].map(n=>({n,t:CH[n-1].t,m:P(n).m,v:+P(n).n}));
+ c.fillStyle=NV;c.textAlign='center';c.font=cf(700,52);c.fillText('TRANSKRIP NILAI',768,118);c.font=cf(600,22);c.fillText('LMS PAI Bab 1 – 5 · SMP Negeri 3 Kaliwungu',768,158);
+ c.textAlign='left';[['Nama',S.nama],['Kelas / No. Absen',S.kelas+' / '+S.absen],['Tanggal cetak',tg]].forEach((r,i)=>{c.font=cf(600,22);c.fillText(r[0],200,236+i*34);c.fillText(': '+r[1],430,236+i*34,640)});
+ c.fillStyle=NV;rr(c,200,326,1070,52,12);c.fill();c.fillStyle='#fff';c.font=cf(700,20);
+ c.textAlign='center';c.fillText('Bab',235,360);c.textAlign='left';c.fillText('Materi Pembelajaran',285,360);c.textAlign='center';c.fillText('Materi',900,360);c.fillText('Nilai Ulangan',1045,360);c.fillText('Keterangan',1195,360);
+ rows.forEach((r,i)=>{const y=384+i*56,ok=r.v>=KKM;c.fillStyle=i%2?'rgba(21,48,92,.07)':'rgba(255,255,255,.7)';c.fillRect(200,y,1070,54);
+  c.fillStyle=NV;c.textAlign='center';c.font=cf(700,24);c.fillText(String(r.n),235,y+36);c.textAlign='left';c.font=cf(400,21);c.fillText(r.t,285,y+36,540);
+  c.textAlign='center';c.fillStyle='#1b7f4b';c.font=cf(700,21);c.fillText(r.m?'✓ Selesai':'-',900,y+36);
+  c.fillStyle=ok?NV:'#c0392b';c.font=cf(700,26);c.fillText(isFinite(r.v)?String(r.v):'-',1045,y+36);
+  c.fillStyle=ok?'#1b7f4b':'#c0392b';c.font=cf(600,21);c.fillText(ok?'Tuntas':'Remidi',1195,y+36)});
+ const avg=Math.round(rows.reduce((a,r)=>a+r.v,0)/rows.length),y=384+5*56;
+ c.fillStyle='rgba(242,181,68,.45)';rr(c,200,y+6,1070,58,12);c.fill();
+ c.fillStyle=NV;c.textAlign='left';c.font=cf(700,22);c.fillText('Rata-rata nilai ulangan harian',235,y+44);c.textAlign='center';c.font=cf(700,28);c.fillText(String(avg),1045,y+44);
+ c.textAlign='left';c.font=cf(400,18);c.fillText(`Materi selesai: ${rows.filter(r=>r.m).length} dari 5 bab · KKM ulangan harian: ${KKM}`,200,y+100);
+ const cx=1090,sy=800;c.textAlign='center';c.font=cf(400,22);c.fillText('Kaliwungu, '+tg,cx,sy);c.fillText('Guru PAI',cx,sy+30);
+ c.strokeStyle=NV;c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(cx-135,sy+92);c.lineTo(cx+135,sy+92);c.stroke();
+ ft(c,CERT.guru,cx,sy+118,290,22);c.font=cf(600,15);c.fillText('NIP. '+CERT.nip,cx,sy+142);return cv}
+const jsp=()=>window.jspdf?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+async function unduhSert(){if(!certOk())return toast('Syarat sertifikat belum terpenuhi');toast('Menyiapkan sertifikat…');
+ try{try{await document.fonts.load('700 40px Cairo');await document.fonts.load('400 20px Cairo')}catch(e){}
+  const a=await certPage(),b=await transPage(),nm='Sertifikat-PAI-'+S.nama.replace(/[^A-Za-z0-9]+/g,'_');
+  try{await jsp();const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'px',format:[1536,1024],compress:true});
+   d.addImage(a.toDataURL('image/jpeg',.92),'JPEG',0,0,1536,1024);d.addPage([1536,1024],'landscape');d.addImage(b.toDataURL('image/jpeg',.92),'JPEG',0,0,1536,1024);d.save(nm+'.pdf');toast('Sertifikat diunduh ✓')}
+  catch(e){[[a,'-sertifikat'],[b,'-transkrip']].forEach(([cv,s],i)=>setTimeout(()=>{const l=document.createElement('a');l.href=cv.toDataURL('image/png');l.download=nm+s+'.png';l.click()},i*700));toast('PDF belum tersedia, gambar diunduh.')}
+ }catch(e){toast('Gagal membuat sertifikat. Pastikan sertifikat.webp dan latar-transkrip.webp ada di folder yang sama.')}}
 const V={
 async lm(){await load();await BKP;lmRender()},
 login(){$('#app').innerHTML=`<div class="c hero"><div class="ar">بِسْمِ اللَّهِ</div><h1>Modul PAI Kelas 9</h1></div><div class="c"><input id="ln" placeholder="Nama lengkap" autocomplete="name"><input id="la" type="number" min="1" placeholder="Nomor absen"><select id="lk">${opts()}</select><button class="b" onclick="doLogin()">Masuk</button><button class="b o" onclick="go('guru')">Laman Guru</button></div>`},
 async home(){await load();const x=pct(),nx=RB.map(n=>!P(n).m?['materi',n]:!P(n).l?['latihan',n]:0).find(Boolean);
- $('#app').innerHTML=`<div class="c hero"><div class="ar">السَّلَامُ عَلَيْكُمْ</div><h2>Halo, ${esc(S.nama)}!</h2><div class="st"><div>⭐<br>${ST.xp}<small>XP</small></div><div>🌙<br>${LV(ST.xp)}<small>Level</small></div><div>📖<br>${x}%<small>Progres</small></div></div>${bar(x)}${nx?`<button class="b g" onclick="go('${nx[0]==='materi'?'bab':'quiz'}',${nx[1]})">Lanjutkan Bab ${nx[1]}</button>`:'<p class="ok">Semua bab selesai. Barakallah!</p>'}</div>${podium()}`},
+ $('#app').innerHTML=`<div class="c hero"><div class="ar">السَّلَامُ عَلَيْكُمْ</div><h2>Halo, ${esc(S.nama)}!</h2><div class="st"><div>⭐<br>${ST.xp}<small>XP</small></div><div>🌙<br>${LV(ST.xp)}<small>Level</small></div><div>📖<br>${x}%<small>Progres</small></div></div>${bar(x)}${nx?`<button class="b g" onclick="go('${nx[0]==='materi'?'bab':'quiz'}',${nx[1]})">Lanjutkan Bab ${nx[1]}</button>`:'<p class="ok">Semua bab selesai. Barakallah!</p>'}</div>${certCard()}${podium()}`},
 async materi(){await load();$('#app').innerHTML=CH.map((c,i)=>`${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="c"><span class="ib">${c.e}</span><b>Bab ${i+1}</b><h3>${c.t}</h3><p class="${P(i+1).m?'ok':'mut'}">${P(i+1).m?'Selesai ✓':'Belum selesai'}</p>${LK(i+1)?`<button class="b o" disabled>🔒 Terkunci</button><small class="mut">${lkText(i+1)}</small>`:`<button class="b" onclick="go('bab',${i+1})">Buka materi</button>`}</div>`).join('')},
 bab(){const c=CH[bab-1];if(LK(bab))return lockMsg();$('#app').innerHTML=`<div class="c hero"><div style="font-size:2.4rem">${c.e}</div><h2>Bab ${bab}. ${c.t}</h2></div>
 <div class="c"><h3>Tujuan pembelajaran</h3>${c.tj.map(x=>`<p>• ${x}</p>`).join('')}</div>
@@ -248,7 +291,7 @@ async latihan(){await load();$('#app').innerHTML=CH.map((c,i)=>`${i%5?'':`<h2>Se
 async quiz(){const c=CH[bab-1];await BKP;if(LK(bab))return lockMsg();if((!P(bab).l||RM(bab))&&NEED[bab]&&!BK[bab])return $('#app').innerHTML='<div class="c"><p class="no">Bank soal belum termuat. Pastikan bank-soal.html ada di folder yang sama dengan index.html.</p></div>';if(P(bab).l&&!RM(bab))return $('#app').innerHTML=`<div class="c"><h3>Ulangan Harian Bab ${bab}</h3><p class="ok">Tuntas. Nilai pilihan ganda: ${P(bab).n} (minimal ${KKM}). Jawaban uraian sudah dikirim ke guru.</p><button class="b o" onclick="go('latihan')">Kembali</button></div>`;
  $('#app').innerHTML=`<h2>Ulangan Harian Bab ${bab}</h2><p id="sv" class="mut">Jawaban tersimpan otomatis.</p>${RM(bab)?`<div class="c"><b class="no">Remidi</b><p>Nilai pilihan ganda sebelumnya ${P(bab).n} (di bawah ${KKM}). Kerjakan lagi untuk memperbaiki. Nilai terbaik yang dipakai.</p></div>`:''}${qs().map(qh).join('')}
 ${c.Q.u.map((q,i)=>`<div class="c"><b>Uraian ${i+1}. ${q}</b><textarea id="u${i}" rows="4" placeholder="Tulis jawabanmu"></textarea></div>`).join('')}<button class="b g" onclick="sendQ()">${RM(bab)?'Kirim jawaban remidi':'Kirim jawaban (+20 XP)'}</button>`;qon();await restore()},
-async progres(){await load();$('#app').innerHTML=`<div class="c hero"><h2>Level ${LV(ST.xp)}</h2><p>${ST.xp} XP · ${pct()}%</p>${bar(pct())}</div><div class="c"><h3>Badge</h3>${BD.map(b=>`<span class="bd ${ST.xp>=b[0]?'':'x'}">${b[1]}</span>`).join('')}</div>
+async progres(){await load();$('#app').innerHTML=`<div class="c hero"><h2>Level ${LV(ST.xp)}</h2><p>${ST.xp} XP · ${pct()}%</p>${bar(pct())}</div><div class="c"><h3>Badge</h3>${BD.map(b=>`<span class="bd ${ST.xp>=b[0]?'':'x'}">${b[1]}</span>`).join('')}</div>${certCard()}
 ${CH.map((c,i)=>`<div class="c"><b>Bab ${i+1}</b><br>Materi: ${P(i+1).m?'✓':'-'} · Ulangan: ${P(i+1).l?'✓ nilai '+P(i+1).n:'-'}</div>`).join('')}
 <div class="c"><h3>Leaderboard</h3>${ST.lb.map((x,i)=>`<p>${i+1}. ${esc(x.nama)} (${x.kelas}) <span><b>${x.skor} poin</b> <small>XP ${x.xp} · Nilai ${x.nilai}</small></span></p>`).join('')||'<p class="mut">Belum ada data.</p>'}</div>`},
 guru(){if(!T)return $('#app').innerHTML=`<div class="c"><h2>Laman Guru</h2><input id="gp" type="password" placeholder="Password guru"><button class="b" onclick="gLogin()">Masuk</button></div>`;
