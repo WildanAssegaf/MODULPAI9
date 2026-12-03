@@ -102,6 +102,47 @@ input:focus,select:focus,textarea:focus{border-color:var(--g2)}
 .tb td{padding:10px 4px;border-top:1px solid var(--ln);overflow-wrap:anywhere}.tb td:nth-child(1){width:20px}.tb td:nth-child(n+3){width:42px}
 .tb tr.r{cursor:pointer}.tb tr.r:active{background:color-mix(in srgb,var(--g2) 12%,transparent)}
 .kc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kc span{padding:4px 12px;border-radius:99px;background:linear-gradient(135deg,#c9f2ec,#d6e6ff);color:#12325b;font-weight:600;font-size:.9rem}
+/* Podium 3D */
+.pod{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#07142e 0%,#12295a 60%,#1c437f 100%)}
+.pod h3{color:#ffe08a;margin:0}.pod .mut,.pod small{color:#b9c8e6}
+.pzs{position:relative;height:392px;margin:6px -10px 0;perspective:820px;overflow:hidden;cursor:pointer}
+.pzb{position:absolute;top:-8px;width:130px;height:280px;background:linear-gradient(180deg,rgba(255,222,120,.42),rgba(255,222,120,0) 88%);filter:blur(2px);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);transform-origin:50% 0;animation:pzsway 5s ease-in-out infinite alternate}
+.pzb.a{left:6%;--r:-11deg}.pzb.b{right:6%;--r:11deg;animation-delay:-2.5s}
+@keyframes pzsway{from{transform:rotate(calc(var(--r)*-1))}to{transform:rotate(var(--r))}}
+.pzt{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:flex-end;gap:18px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-16deg)}
+.pzc{width:96px;display:flex;flex-direction:column;align-items:center;transform-style:preserve-3d}
+.gol{--f:linear-gradient(180deg,#ffe9a0,#e9b92c 55%,#c89200);--tp:linear-gradient(135deg,#fff6cf,#f6d365);--sd:linear-gradient(180deg,#b88400,#7d5600);--ring:#ffd54a}
+.sil{--f:linear-gradient(180deg,#f4f7fb,#bcc5d3 55%,#8b95a6);--tp:linear-gradient(135deg,#fff,#dde3ec);--sd:linear-gradient(180deg,#7c8798,#556070);--ring:#dfe6f2}
+.brz{--f:linear-gradient(180deg,#f3b98c,#c97d42 55%,#8f5524);--tp:linear-gradient(135deg,#ffd9b8,#e4a06b);--sd:linear-gradient(180deg,#8a5226,#5e3414);--ring:#e4a06b}
+.k1{--h:150px;--dl:1s}.k2{--h:112px;--dl:.55s}.k3{--h:84px;--dl:.2s}
+.pzx{position:relative;width:96px;height:var(--h);transform-style:preserve-3d;transform-origin:50% 100%;animation:pzrise .9s cubic-bezier(.2,1.25,.4,1) both;animation-delay:var(--dl)}
+.pzx i{position:absolute;display:block;overflow:hidden}
+.pzx .f{inset:0;transform:translateZ(27px);background:var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pzx .t{left:0;top:calc(var(--h)/2 - 27px);width:96px;height:54px;background:var(--tp);transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.pzx .s{top:0;left:21px;width:54px;height:var(--h);background:var(--sd)}
+.pzx .s.r{transform:rotateY(90deg) translateZ(48px)}.pzx .s.l{transform:rotateY(-90deg) translateZ(48px)}
+.pzx .f b{font:400 56px/1 'Reem Kufi',Cairo,sans-serif;color:#fff;text-shadow:0 2px 0 #0003,0 0 16px #fff8}
+.pzx .f em{font-style:normal;font-weight:700;font-size:.78rem;color:#0b1d3e;opacity:.8}
+.pzx .f::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-130%);animation:pzshine 3.4s 2.2s infinite}
+@keyframes pzrise{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+@keyframes pzshine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.pza,.pzn{animation:pzup .6s ease-out both;animation-delay:calc(var(--dl) + .55s)}
+@keyframes pzup{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.pza{position:relative;width:46px;height:46px;margin-bottom:5px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#cfd8e8);color:#14305f;border:3px solid var(--ring);display:grid;place-items:center;font:800 1.25rem Cairo,sans-serif}
+.k1 .pza{width:56px;height:56px;font-size:1.5rem;animation:pzup .6s ease-out both,pzglow 2s 2.6s ease-in-out infinite;animation-delay:calc(var(--dl) + .55s),0s}
+@keyframes pzglow{0%,100%{box-shadow:0 0 0 0 #ffd54a00}50%{box-shadow:0 0 22px 6px #ffd54acc}}
+.pzcr{position:absolute;top:-30px;left:50%;font-size:1.8rem;line-height:1;transform:translateX(-50%);animation:pzcrown 1s 2.1s cubic-bezier(.3,1.6,.5,1) both,pzbob 2.2s 3.2s ease-in-out infinite}
+@keyframes pzcrown{from{opacity:0;transform:translate(-50%,-70px) rotate(-30deg)}to{opacity:1;transform:translate(-50%,0) rotate(0)}}
+@keyframes pzbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+.pzn{width:106px;margin-bottom:34px;padding:5px 6px;border-radius:12px;background:#ffffff22;text-align:center;line-height:1.2}
+.pzn span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-weight:700;font-size:.8rem}
+.pzn small{display:block;font-size:.72rem}.pzn.me{outline:2px solid #ffd54a}
+.pzfl{position:absolute;left:4%;right:4%;bottom:10px;height:36px;background:radial-gradient(ellipse at center,#000a,#0000 70%)}
+.pzf{position:absolute;inset:0;pointer-events:none}
+.pzf i{position:absolute;top:-14px;left:var(--l);width:var(--s);height:calc(var(--s)*1.7);background:var(--c);opacity:0;animation:pzfall var(--t) var(--d) linear infinite}
+@keyframes pzfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(370px) rotate(600deg)}}
+.pod .rk{background:#ffffff14;color:#fff;gap:10px}.pod .rk>span:first-child{min-width:0;overflow-wrap:anywhere}.pod .rk .sk{text-align:right;white-space:nowrap}.pod .rk small{display:block}.pod .rk.me{background:#ffd54a55}
+@media (prefers-reduced-motion:reduce){.pod *,.pod *::after{animation:none!important}.pzf{display:none}}
 </style></head><body>
 <header><b class="br">🌙 PAI Kelas 9</b><button class="ic" onclick="th()" aria-label="Ganti tema">◐</button><button class="ic" onclick="$('#nav').classList.toggle('open')" aria-label="Menu">☰</button><nav id="nav"></nav></header>
 <main id="app"></main><div id="md" hidden></div><div id="toast" hidden></div>
@@ -145,8 +186,12 @@ async function load(){const r=await call('state');if(r)ST=r}
 function render(){qoff();$('#app').onchange=$('#app').oninput=null;$('#nav').innerHTML=NAV.map(n=>`<a onclick="go('${n[0]}')">${n[1]}</a>`).join('')+(S?`<a onclick="out()">Keluar: ${esc(S.nama)} (${S.kelas}/${S.absen})</a>`:'');
  $('#nav').classList.remove('open');if(!S&&page!=='guru')return V.login();V[page==='bab'?'bab':page]()}
 const opts=s=>KS.map(k=>`<option ${k===s?'selected':''}>${k}`).join('');
-const podium=()=>{const L=ST.lb||[],H=[84,110,64],O=[1,0,2],M=['🥈','🥇','🥉'];
- return `<div class="c"><h3>Podium Juara</h3><p class="mut"><small>Poin = 40% XP + 60% nilai ulangan harian</small></p><div class="pd">${O.map((k,j)=>{const x=L[k];return `<div class="pl"><div class="pn">${x?esc(x.nama):'-'}<br><small>${x?x.kelas+' · '+x.skor+' poin':''}</small></div><div class="pb p${k+1}" style="height:${H[j]}px">${M[j]}<b>${k+1}</b></div></div>`}).join('')}</div>${L.slice(3,8).map((x,i)=>`<p class="rk${S&&x.nama===S.nama&&x.kelas===S.kelas?' me':''}">${i+4}. ${esc(x.nama)} (${x.kelas}) <span><b>${x.skor} poin</b> <small>XP ${x.xp} · Nilai ${x.nilai}</small></span></p>`).join('')}</div>`};
+const podium=()=>{const L=ST.lb||[],me=x=>!!(S&&x&&x.nama===S.nama&&x.kelas===S.kelas),CC=['#ffd54a','#ffffff','#5ad1c7','#ff7a90','#9ab8ff','#ffb86b'];
+ const col=(k,c)=>{const x=L[k],n=k+1,ini=x?esc(String(x.nama).trim().charAt(0)).toUpperCase():'?';
+  return `<div class="pzc ${c} k${n}"><div class="pza">${n===1?'<b class="pzcr">👑</b>':''}<span>${ini}</span></div><div class="pzn${me(x)?' me':''}"><span>${x?esc(x.nama):'Belum ada'}</span><small>${x?x.kelas+' · '+x.skor+' poin':'-'}</small></div><div class="pzx"><i class="f"><b>${n}</b><em>${x?'XP '+x.xp:''}</em></i><i class="t"></i><i class="s r"></i><i class="s l"></i></div></div>`};
+ const cf=Array.from({length:22},(_,i)=>`<i style="--l:${(i*37+11)%96}%;--s:${5+i%4*2}px;--c:${CC[i%6]};--t:${(3.2+i%5*.5).toFixed(1)}s;--d:${(1.6+(i%9)*.38).toFixed(2)}s"></i>`).join('');
+ return `<div class="c pod"><h3>Podium Juara</h3><p class="mut"><small>Poin = 40% XP + 60% nilai ulangan harian. Ketuk panggung untuk mengulang animasi.</small></p><div class="pzs" onclick="pzReplay(this)"><i class="pzb a"></i><i class="pzb b"></i><div class="pzf">${cf}</div><div class="pzt">${col(1,'sil')}${col(0,'gol')}${col(2,'brz')}</div><i class="pzfl"></i></div>${L.slice(3,8).map((x,i)=>`<p class="rk${me(x)?' me':''}"><span>${i+4}. ${esc(x.nama)} <small>${x.kelas}</small></span><span class="sk"><b>${x.skor} poin</b><small>XP ${x.xp} · Nilai ${x.nilai}</small></span></p>`).join('')}</div>`};
+function pzReplay(el){const c=el.cloneNode(true);el.replaceWith(c)}
 const bar=p=>`<div class="pg"><i style="width:${p}%"></i></div>`;
 
 let BK={};const BKP=fetch('bank-soal.html').then(r=>r.text()).then(t=>{BK=JSON.parse(new DOMParser().parseFromString(t,'text/html').getElementById('bank').textContent)}).catch(()=>{});
