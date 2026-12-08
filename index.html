@@ -198,6 +198,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--pr);outline:0;box-sha
 .bt .tt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:.92rem;line-height:1.3}
 .ring{--p:0;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--pr) calc(var(--p)*1%),color-mix(in srgb,var(--pr) 22%,transparent) 0);display:grid;place-items:center}
 .ring b{width:64px;height:64px;border-radius:50%;background:var(--t2);display:grid;place-items:center;font-size:1.05rem;color:var(--onprc)}
+/* Laman Guru (bento) */
+.gbar{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
+.gtl{flex:1;min-width:160px;display:flex;flex-direction:column;line-height:1.3}.gtl b{font-size:1.15rem;color:var(--pr)}.gtl small{color:var(--mut)}
+.sb{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--pr);color:var(--onpr);font:700 .85rem Cairo,sans-serif;cursor:pointer}
+.sb.o{background:transparent;color:var(--pr);border:1.5px solid var(--ln)}
+.fw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.fc{border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 .82rem Cairo,sans-serif;cursor:pointer}
+.fc.on{background:var(--pr);color:var(--onpr);border-color:var(--pr)}
+.fc2{padding:3px 10px;border-radius:999px;background:#ffffff26;font-size:.8rem;font-weight:700}
+.bt.ac{flex-direction:row;align-items:center;gap:14px;min-height:96px}.bt.ac .ti{flex:none}
+.bt .fw{margin:2px 0 0}.bt .fw .sb{flex:1 1 40%;min-height:36px;padding:0 8px;font-size:.8rem}.bt .fw .sb.j{flex-basis:100%}.bt .tag{white-space:normal}
+.tagc{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--prc);color:var(--onprc)}.tagc.ok{background:#c9f2d9;color:#0b5a2d}
+.ans{white-space:pre-wrap;background:var(--t1);border-radius:16px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.grid2{display:grid;gap:8px}@media(min-width:600px){.grid2{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <header><b class="br">🌙 PAI Kelas 9</b><button class="ic" onclick="th()" aria-label="Ganti tema">🌓</button><button class="ic mnb" onclick="$('#mn').classList.toggle('open')" aria-label="Menu">☰</button><div id="mn"></div></header><nav id="nav"></nav>
 <main id="app"></main><div id="md" hidden></div><div id="toast" hidden></div>
@@ -416,8 +430,8 @@ async quiz(){const c=CH[bab-1];await BKP;if(LK(bab))return lockMsg();if((!P(bab)
  $('#app').innerHTML=`<h2>Ulangan Harian Bab ${bab}</h2><p id="sv" class="mut">Jawaban tersimpan otomatis.</p>${RM(bab)?`<div class="c"><b class="no">Remidi</b><p>Nilai pilihan ganda sebelumnya ${P(bab).n} (di bawah ${KKM}). Kerjakan lagi untuk memperbaiki. Nilai terbaik yang dipakai.</p></div>`:''}${qs().map(qh).join('')}
 ${c.Q.u.map((q,i)=>`<div class="c"><b>Uraian ${i+1}. ${q}</b><textarea id="u${i}" rows="4" placeholder="Tulis jawabanmu"></textarea></div>`).join('')}<button class="b g" onclick="sendQ()">${RM(bab)?'Kirim jawaban remidi':'Kirim jawaban (+20 XP)'}</button>`;qon();await restore()},
 async progres(){await PROGRES()},
-guru(){if(!T)return $('#app').innerHTML=`<div class="c"><h2>Laman Guru</h2><input id="gp" type="password" placeholder="Password guru"><button class="b" onclick="gLogin()">Masuk</button><button class="b o" onclick="go('home')">← Halaman siswa</button></div>`;
- $('#app').innerHTML=`<div class="c"><select id="gk" onchange="fk=this.value;gt()"><option value="">Semua kelas${KS.map(k=>`<option ${k===fk?'selected':''}>${k}`).join('')}</select><button class="b ${tab==='s'?'':'o'}" onclick="tab='s';gt()">Siswa dan status online</button><button class="b ${tab==='u'?'':'o'}" onclick="tab='u';gt()">Jawaban uraian</button><button class="b ${tab==='k'?'':'o'}" onclick="tab='k';gt()">🔒 Kunci dan buka bab</button><button class="b o" onclick="T=null;render()">Keluar guru</button></div><div id="gb"></div>`;gt()}};
+guru(){if(!T)return $('#app').innerHTML=`<div class="bento"><div class="bt pr w2"><div class="ti">🎓</div><div><h2 style="margin:0;color:inherit">Laman Guru</h2><p>Masuk untuk memantau siswa, menilai jawaban uraian, dan mengatur bab.</p></div></div></div><div class="c"><input id="gp" type="password" placeholder="Password guru" onkeydown="if(event.key==='Enter')gLogin()"><button class="b g" onclick="gLogin()">Masuk</button><button class="b o" onclick="go('home')">← Halaman siswa</button></div>`;
+ $('#app').innerHTML='<div id="gb"></div>';gt()}};
 
 async function doLogin(){const r=await call('login',{id:0,sid:0,nama:$('#ln').value,absen:$('#la').value,kelas:$('#lk').value});if(!r)return;
  S={id:r.id,sid:r.sid,nama:r.nama,kelas:r.kelas,absen:r.absen};lss('sess',JSON.stringify(S));ST=r;go('home')}
@@ -427,10 +441,8 @@ async function sendQ(f){const c=CH[bab-1],Q=qs(),mc=Q.map(ga),ur=c.Q.u.map((q,i)
  const r=await call('quiz',{bab,mc,ur});if(!r)return;qoff();clearTimeout(dT);pend=null;lss('dr_'+S.id+'_'+bab,null);if(DB)AU.then(()=>DB.ref('draft/'+S.id+'/'+bab).remove()).catch(()=>{});ST={xp:r.xp,prog:r.prog,lock:r.lock,lb:r.lb};
  $('#app').innerHTML=`<div class="c hero"><h2>Nilai: ${r.nilai}</h2><p>Benar ${r.benar} dari ${r.total}${r.gain?' · +'+r.gain+' XP':''}</p><p>${r.best<KKM?'Nilai terbaik '+r.best+' masih di bawah '+KKM+'. Kamu bisa remidi lagi dari menu Ulangan Harian.':'Tuntas! Nilai minimal '+KKM+' tercapai.'}</p></div>${r.review.map((v,i)=>`<div class="c"><p class="${v.s>=1?'ok':'no'}">Soal ${i+1}: ${v.s>=1?'Benar':v.s>0?'Sebagian benar':'Salah'}. Kunci: ${fkun(Q[i],v.kunci)}</p><p>${esc(v.bahas)}</p></div>`).join('')}<div class="c"><p>Jawaban uraian dikirim ke guru untuk dinilai.</p><button class="b" onclick="go('latihan')">Selesai</button></div>`}
 
-async function gLogin(){const r=await call('tlogin',{id:0,sid:0,pw:$('#gp').value});if(r){T=r.token;render()}}
+async function gLogin(){const r=await call('tlogin',{id:0,sid:0,pw:$('#gp').value});if(r){T=r.token;tab='h';render()}}
 const G=(a,d)=>call(a,{token:T,kelas:fk,id:0,sid:0,...d});
-function gt(){$('#gb').innerHTML=tab==='s'?`<div id="gs"></div><button class="b g" onclick="gForm()">+ Tambah siswa</button><div id="gl"></div>`:'<div id="gl"></div>';tab==='s'?gl():tab==='k'?gk():gu()}
-async function gl(){const r=await G('tlist');if(!r)return;GL=r.s;KN=r.n||null;gListen();paint()}
 const md=h=>{const m=$('#md');m.innerHTML=`<div>${h}</div>`;m.hidden=false;m.onclick=e=>{if(e.target===m)mc()}};
 const mc=()=>{$('#md').hidden=true};
 function gForm(i){const x=i>=0?GL[i]:{nama:'',absen:'',kelas:fk||'9A',id:''};
@@ -440,31 +452,71 @@ const bt=x=>`<table class="tb"><tr><th>Bab</th><th>Materi</th><th>Ulangan</th><t
  return `<tr><td>${n}</td><td>${v.m?'✓':'-'}</td><td>${v.l?(v.n==null?'✓':`<b class="${v.n<KKM?'no':'ok'}">${v.n}</b>`):'-'}</td><td>${u?(u.n?Math.round(u.s/u.n):'<small>menunggu</small>'):'-'}</td><td>${v.pel?`<b class="no">${v.pel}</b>`:'-'}</td></tr>`}).join('')}</table>`;
 function gDet(i){const x=GL[i];
  md(`<h3>${esc(x.nama)}</h3><p>Kelas ${x.kelas} · absen ${x.absen}${x.dup?' · ⚠ sesi ganda':''}</p><p><span class="d ${x.on?'on':''}"></span> ${x.on?`Online · Bab ${x.bab||'-'} · ${esc(x.pg)}`:'Offline'+(x.seen?' · terakhir '+Math.round((Date.now()-x.seen)/60000)+' mnt lalu':'')}</p><p>XP ${x.xp} · Rata-rata nilai ${x.avg??'-'}<br>Materi ${x.m}/10 · Ulangan ${x.l}/10 · Perlu remidi ${x.rm} bab</p><div class="pg"><i style="width:${pc(x)}%"></i></div><p class="mut"><small>Progres belajar ${pc(x)}%</small></p>${bt(x)}<button class="b" onclick="gForm(${i})">Edit</button>${Object.values(x.pb||{}).some(v=>v.pel)?`<button class="b o" onclick="gPel(${i})">Hapus catatan keluar halaman</button>`:''}<button class="b o" onclick="gReset(${i})">Reset XP dan nilai</button><button class="b o" onclick="gDel(${i})">Hapus siswa</button><button class="b o" onclick="mc()">Tutup</button>`)}
-function paint(){if(!$('#gl')||tab!=='s')return;GL.forEach(x=>Object.assign(x,pq(x)));
- $('#gs').innerHTML=`<div class="c"><b>Siswa terdata: ${KN?KS.reduce((a,k)=>a+(KN[k]||0),0):'?'}</b><div class="kc">${KS.map(k=>`<span>${k}: ${KN?KN[k]||0:'?'}</span>`).join('')}</div>${KN?'':'<small class="no">Backend lama: salin Code.gs terbaru lalu deploy versi baru.</small>'}</div>`;
- $('#gl').innerHTML=GL.length?`<div class="c"><table class="tb"><tr><th></th><th>Nama</th><th>Abs</th><th>XP</th><th>Nilai</th></tr>${GL.map((x,i)=>`<tr class="r" onclick="gDet(${i})"><td><span class="d ${x.on?'on':''}"></span></td><td>${esc(x.nama)}<br><small>${x.kelas}${x.dup?' ⚠':''} · ${pc(x)}%</small><div class="pg" style="height:6px"><i style="width:${pc(x)}%"></i></div></td><td>${x.absen}</td><td>${x.xp}</td><td>${x.avg??'-'}</td></tr>`).join('')}</table></div>`:'<p class="mut">Belum ada siswa.</p>'}
 async function gSave(){const r=await G('tsave',{s:{id:$('#gi').value,nama:$('#gn').value,absen:$('#ga').value,kelas:$('#gc').value}});if(r){toast('Tersimpan');mc();gl()}}
 async function gPel(i){const x=GL[i];if(confirm('Hapus catatan keluar halaman '+x.nama+'? XP dan nilai tidak berubah.')){const r=await G('tpelreset',{id:x.id});if(r){mc();toast('Catatan keluar halaman '+x.nama+' dihapus');gl()}}}
 async function gReset(i){const x=GL[i];if(confirm('Reset XP dan nilai '+x.nama+'? Semua progres, jawaban, dan XP akan dihapus. Tidak bisa dibatalkan.')){const r=await G('treset',{id:x.id});if(r){mc();toast('XP dan nilai '+x.nama+' direset');if(DB)DB.ref('draft/'+x.id).remove().catch(()=>{});gl()}}}
 async function gDel(i){if(confirm('Hapus siswa '+GL[i].nama+'?')){const r=await G('tdel',{id:GL[i].id});if(r){mc();gl()}}}
-async function gu(){const r=await G('turaian');if(!r)return;GU=r.u;
- $('#gl').innerHTML=GU.map((x,i)=>`<div class="c"><b>${esc(x.nama)}</b> · ${x.kelas} · Bab ${x.bab} No ${+x.no+1}<p class="mut">${CH[x.bab-1].Q.u[x.no]}</p><p>${esc(x.jawaban)}</p><input id="n${i}" type="number" min="0" max="100" placeholder="Nilai 0-100" value="${esc(x.nilai)}"><input id="k${i}" placeholder="Komentar" value="${esc(x.komentar)}"><button class="b" onclick="gNilai(${i})">Simpan nilai</button></div>`).join('')||'<p class="mut">Belum ada jawaban.</p>'}
 let kk='9A',KR={},KNOW=0;
 const sm=()=>!!($('#sm')&&$('#sm').checked);
 const lst=x=>{if(!x)return '🔓 Terbuka';if(x.k)return '🔒 Dikunci';
  if(x.b&&KNOW<x.b)return '⏳ Dibuka '+fmt(x.b)+(x.t?' · tutup '+fmt(x.t):'');
  if(x.t&&KNOW>=x.t)return '🔒 Ditutup otomatis '+fmt(x.t);
  return '🔓 Terbuka'+(x.t?' sampai '+fmt(x.t):'')};
+let GQ='',GF='',UF='tunggu',UB=0;
+const GT={h:['🏠','Dashboard Guru','Ringkasan kelas dan pintasan ke semua fitur.'],s:['👥','Data Siswa','Pantau progres dan status online. Tambah, ubah, atau hapus siswa.'],u:['✍️','Nilai Uraian','Beri nilai dan komentar pada jawaban uraian.'],k:['🔒','Kunci dan Jadwal Bab','Atur bab yang boleh dibuka tiap kelas, termasuk jadwal otomatis.']};
+const gm=(f,x)=>f==='online'?!!x.on:f==='remidi'?x.rm>0:f==='pel'?Object.values(x.pb||{}).some(v=>v.pel):f==='belum'?(x.m+x.l===0):true;
+function gGo(t){tab=t;gt()}
+function gFilt(f){GF=f;GQ='';fk='';gGo('s')}
+function gOut(){T=null;tab='h';render()}
+function gt(){const g=GT[tab];
+ $('#gb').innerHTML=`<div class="gbar">${tab==='h'?'':'<button class="sb" onclick="gGo(\'h\')">← Dashboard</button>'}<div class="gtl"><b>${g[0]} ${g[1]}</b><small>${g[2]}</small></div>${tab==='h'?'<button class="sb o" onclick="gOut()">Keluar</button>':`<div class="fw">${['s','u','k'].map(t=>`<button class="sb ${t===tab?'':'o'}" title="${GT[t][1]}" onclick="gGo('${t}')">${GT[t][0]}</button>`).join('')}</div>`}</div><div id="gx"></div>`;
+ const x=$('#gx');
+ if(tab==='h'){x.innerHTML=dashHtml();gh()}
+ else if(tab==='s'){x.innerHTML=`<div id="gst" class="bento"></div><div class="c"><input id="gq" placeholder="🔍 Cari nama siswa" value="${esc(GQ)}" oninput="GQ=this.value;paint()"><div id="gch"></div><button class="b g" onclick="gForm()">+ Tambah siswa</button></div><div id="gl"></div>`;gl()}
+ else if(tab==='u'){x.innerHTML='<div id="gst" class="bento"></div><div class="c"><div id="gch"></div></div><div id="gl"></div>';gu()}
+ else{x.innerHTML='<div id="gl"></div>';gk()}}
+const dashHtml=()=>`<div class="bento"><div class="bt pr w2"><div><span class="k">PANTAUAN KELAS</span><h2 style="margin:2px 0;color:inherit;font-size:1.4rem">Selamat datang, Guru PAI</h2><p>Lihat kondisi kelas sekilas, lalu pilih menu di bawah.</p></div></div>
+<div class="bt" onclick="gFilt('')"><span class="k">👥 SISWA TERDATA</span><div><span class="v" id="d1">…</span><p>semua kelas</p></div></div>
+<div class="bt t3" onclick="gFilt('online')"><span class="k">🟢 ONLINE SEKARANG</span><div><span class="v" id="d2">…</span><p>sedang membuka aplikasi</p></div></div>
+<div class="bt t2" onclick="gGo('u')"><span class="k">✍️ MENUNGGU DINILAI</span><div><span class="v" id="d3">…</span><p>jawaban uraian</p></div></div>
+<div class="bt t4" onclick="gFilt('remidi')"><span class="k">🔁 PERLU REMIDI</span><div><span class="v" id="d4">…</span><p>siswa di bawah KKM</p></div></div>
+<div class="bt" onclick="gFilt('pel')"><span class="k">⚠ KELUAR HALAMAN</span><div><span class="v" id="d5">…</span><p>siswa tercatat saat ulangan</p></div></div>
+<div class="bt dk"><span class="k">JUMLAH PER KELAS</span><div class="fw" id="d6"></div></div>
+<h2>Menu</h2>
+<div class="bt w2 ac" onclick="gGo('s')"><div class="ti">👥</div><div><h3>Data Siswa</h3><p>Pantau progres, nilai, dan status online tiap siswa. Tambah, ubah, hapus, atau reset XP.</p></div></div>
+<div class="bt w2 ac t2" onclick="gGo('u')"><div class="ti">✍️</div><div><h3>Nilai Uraian</h3><p>Baca jawaban uraian siswa, beri nilai 0 sampai 100 dan komentar.</p></div></div>
+<div class="bt w2 ac t3" onclick="gGo('k')"><div class="ti">🔒</div><div><h3>Kunci dan Jadwal Bab</h3><p>Buka atau tutup bab per kelas. Bisa dijadwalkan tutup otomatis, misalnya seminggu.</p></div></div>
+<div class="bt w2 ac t4" onclick="gBackup()"><div class="ti">💾</div><div><h3>Cadangkan ke Spreadsheet</h3><p>Salin semua data dari Firebase ke Spreadsheet sekarang. Otomatis juga tiap 5 menit.</p></div></div>
+<div class="bt w2 ac t1"><div class="ti">ℹ️</div><div><h3>Arti simbol</h3><p>🟢 online · 🔁 perlu remidi · ⚠ keluar halaman · 🔒 terkunci · ✓ selesai</p></div></div></div>`;
+async function gh(){const [a,b]=await Promise.all([G('tlist',{kelas:''}),G('turaian',{kelas:''})]);if(!a||tab!=='h')return;GL=a.s;KN=a.n||null;if(b)GU=b.u;gListen();ghFill()}
+function ghFill(){if(tab!=='h'||!$('#d1'))return;GL.forEach(x=>Object.assign(x,pq(x)));const set=(i,v)=>{const e=$('#'+i);if(e)e.textContent=v};
+ set('d1',GL.length);set('d2',GL.filter(x=>x.on).length);set('d3',GU.filter(u=>u.nilai==='').length);set('d4',GL.filter(x=>x.rm>0).length);set('d5',GL.filter(x=>gm('pel',x)).length);
+ $('#d6').innerHTML=KS.map(k=>`<span class="fc2">${k}: ${GL.filter(x=>x.kelas===k).length}</span>`).join('')}
+async function gl(){const r=await G('tlist',{kelas:''});if(!r)return;GL=r.s;KN=r.n||null;gListen();paint()}
+function paint(){if(tab==='h')return ghFill();if(tab!=='s'||!$('#gl'))return;GL.forEach(x=>Object.assign(x,pq(x)));
+ const sc=GL.filter(x=>!fk||x.kelas===fk),st=(k,v,p,f,c)=>`<div class="bt ${c}" onclick="GF='${f}';paint()"><span class="k">${k}</span><div><span class="v">${v}</span><p>${p}</p></div></div>`;
+ $('#gst').innerHTML=st('👥 SISWA',sc.length,fk?'kelas '+fk:'semua kelas','','')+st('🟢 ONLINE',sc.filter(x=>x.on).length,'sekarang','online','t3')+st('🔁 REMIDI',sc.filter(x=>x.rm>0).length,'perlu remidi','remidi','t4')+st('⚠ KELUAR',sc.filter(x=>gm('pel',x)).length,'halaman ulangan','pel','t2');
+ const ch=(lab,cur,js,arr)=>`<small class="mut"><b>${lab}</b></small><div class="fw">${arr.map(([k,t])=>`<button class="fc ${cur===k?'on':''}" onclick="${js(k)}">${t}</button>`).join('')}</div>`;
+ $('#gch').innerHTML=ch('Kelas',fk,k=>`fk='${k}';paint()`,[['','Semua kelas'],...KS.map(k=>[k,k+' ('+GL.filter(x=>x.kelas===k).length+')'])])+ch('Tampilkan',GF,f=>`GF='${f}';paint()`,[['','Semua'],['online','🟢 Online'],['remidi','🔁 Remidi'],['pel','⚠ Keluar halaman'],['belum','💤 Belum mulai']]);
+ const q=GQ.trim().toLowerCase(),rows=GL.map((x,i)=>({x,i})).filter(({x})=>(!fk||x.kelas===fk)&&gm(GF,x)&&(!q||String(x.nama).toLowerCase().includes(q)));
+ $('#gl').innerHTML=rows.length?`<div class="c"><table class="tb"><tr><th></th><th>Nama</th><th>Abs</th><th>XP</th><th>Nilai</th></tr>${rows.map(({x,i})=>`<tr class="r" onclick="gDet(${i})"><td><span class="d ${x.on?'on':''}"></span></td><td>${esc(x.nama)}<br><small>${x.kelas}${x.dup?' ⚠':''} · ${pc(x)}%</small><div class="pg" style="height:6px"><i style="width:${pc(x)}%"></i></div></td><td>${x.absen}</td><td>${x.xp}</td><td>${x.avg??'-'}</td></tr>`).join('')}</table></div>`:'<div class="c"><p class="mut">Tidak ada siswa yang cocok dengan filter ini.</p></div>'}
+async function gu(){const r=await G('turaian',{kelas:''});if(!r)return;GU=r.u;guPaint()}
+function guPaint(){if(tab!=='u'||!$('#gl'))return;const w=GU.filter(u=>u.nilai==='').length;
+ $('#gst').innerHTML=`<div class="bt t2" onclick="UF='tunggu';guPaint()"><span class="k">⏳ MENUNGGU</span><div><span class="v">${w}</span><p>belum dinilai</p></div></div><div class="bt t3" onclick="UF='sudah';guPaint()"><span class="k">✅ SUDAH DINILAI</span><div><span class="v">${GU.length-w}</span><p>sudah ada nilai</p></div></div>`;
+ const ch=(lab,cur,js,arr)=>`<small class="mut"><b>${lab}</b></small><div class="fw">${arr.map(([k,t])=>`<button class="fc ${cur===k?'on':''}" onclick="${js(k)}">${t}</button>`).join('')}</div>`;
+ $('#gch').innerHTML=ch('Kelas',fk,k=>`fk='${k}';guPaint()`,[['','Semua kelas'],...KS.map(k=>[k,k])])+ch('Status nilai',UF,f=>`UF='${f}';guPaint()`,[['tunggu','⏳ Menunggu'],['sudah','✅ Sudah dinilai'],['semua','Semua']])+`<small class="mut"><b>Bab</b></small><select onchange="UB=+this.value;guPaint()"><option value="0">Semua bab</option>${CH.map((c,i)=>`<option value="${i+1}" ${UB===i+1?'selected':''}>Bab ${i+1}</option>`).join('')}</select>`;
+ const L=GU.map((x,i)=>({x,i})).filter(({x})=>(!fk||x.kelas===fk)&&(UF==='semua'||(UF==='tunggu')===(x.nilai===''))&&(!UB||x.bab===UB));
+ $('#gl').innerHTML=L.map(({x,i})=>`<div class="c"><span class="tagc ${x.nilai===''?'':'ok'}">${x.nilai===''?'⏳ Menunggu nilai':'✅ Dinilai '+x.nilai}</span> <b>${esc(x.nama)}</b> <small>${x.kelas} · Bab ${x.bab} · Soal ${+x.no+1}</small><p class="mut">${CH[x.bab-1].Q.u[x.no]}</p><div class="ans">${esc(x.jawaban)}</div><div class="grid2"><input id="n${i}" type="number" min="0" max="100" placeholder="Nilai 0-100" value="${esc(x.nilai)}"><input id="k${i}" placeholder="Komentar (opsional)" value="${esc(x.komentar)}"></div><button class="b g" onclick="gNilai(${i})">Simpan nilai</button></div>`).join('')||'<div class="c"><p class="mut">Tidak ada jawaban pada filter ini.</p></div>'}
+async function gNilai(i){const n=$('#n'+i).value,k=$('#k'+i).value;if(n==='')return toast('Isi nilai 0 sampai 100');const r=await G('tnilai',{key:GU[i].key,nilai:n,komentar:k});if(r){GU[i].nilai=Number(n);GU[i].komentar=k;toast('Nilai tersimpan ✓');guPaint()}}
 async function gk(){const r=await G('tlocks',{kelas:kk});if(r){KR=r.r;KNOW=r.now;gkr()}}
-function gkr(){$('#gl').innerHTML=`<div class="c"><b>Pilih kelas</b><select onchange="kk=this.value;gk()">${KS.map(k=>`<option ${k===kk?'selected':''}>${k}`).join('')}</select><label class="opt"><input type="checkbox" id="sm"><span>Terapkan ke semua kelas (9A sampai 9F)</span></label><p class="mut"><small>Pengaturan berlaku untuk kelas ${kk}. Bab tanpa pengaturan otomatis terbuka.</small></p></div>`+
- CH.map((c,i)=>{const n=i+1;return `${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="c"><span class="ib">${c.e}</span><b>Bab ${n}</b><p class="mut">${c.t}</p><p>${lst(KR[n])}</p><button class="b" onclick="gLock(${n},'buka')">Buka</button><button class="b o" onclick="gLock(${n},'kunci')">Kunci</button><button class="b o" onclick="gJad(${n})">⏱ Atur jadwal</button></div>`}).join('')}
+function gkr(){$('#gl').innerHTML=`<div class="c"><b>1. Pilih kelas</b><div class="fw">${KS.map(k=>`<button class="fc ${k===kk?'on':''}" onclick="kk='${k}';gk()">${k}</button>`).join('')}</div><label class="opt"><input type="checkbox" id="sm"><span>Terapkan ke semua kelas (9A sampai 9F)</span></label><p class="mut"><small><b>2. Atur tiap bab</b> untuk kelas ${kk}: Buka (tanpa batas), Kunci, atau Jadwal (buka mulai tanggal tertentu dan/atau tutup otomatis). Bab tanpa pengaturan otomatis terbuka.</small></p></div><div class="bento m">${CH.map((c,i)=>{const n=i+1,x=KR[n],lk=x&&(x.k||(x.b&&KNOW<x.b)||(x.t&&KNOW>=x.t));
+ return `${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="bt${i<5?'':' t4'}"><div class="ti">${c.e}</div><div><span class="k">BAB ${n}</span><div class="tt">${c.t}</div></div><span class="tag ${lk?'no':'ok'}">${lst(x)}</span><div class="fw"><button class="sb" onclick="gLock(${n},'buka')">Buka</button><button class="sb o" onclick="gLock(${n},'kunci')">Kunci</button><button class="sb o j" onclick="gJad(${n})">⏱ Atur jadwal</button></div></div>`}).join('')}</div>`}
+async function gBackup(){toast('Menyalin data ke Spreadsheet…');const r=await G('tbackup');if(r)toast('Cadangan selesai: '+r.n+' baris tersalin ✓')}
 async function gLock(n,mode){const s=sm(),r=await G('tlock',{kelas:kk,bab:n,mode,semua:s});if(r){KR=r.r;KNOW=r.now;gkr();toast('Bab '+n+(mode==='kunci'?' dikunci':' dibuka')+(s?' untuk semua kelas':' untuk kelas '+kk))}}
 function gJad(n){const x=KR[n]||{},dv=t=>t?new Date(t-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
  md(`<h3>Jadwal Bab ${n} · kelas ${kk}</h3><p class="mut"><small>Kosongkan “buka mulai” agar langsung dibuka. Kosongkan “tutup otomatis” agar tidak pernah tutup.</small></p><label>Buka mulai</label><input type="datetime-local" id="jb" value="${dv(x.b)}"><label>Tutup otomatis</label><input type="datetime-local" id="jt" value="${dv(x.t)}"><button class="b g" onclick="gSend(${n},0,Date.now()+7*864e5)">Buka 7 hari dari sekarang</button><button class="b" onclick="gSet(${n})">Simpan jadwal</button><button class="b o" onclick="mc()">Batal</button>`)}
 const gSet=n=>gSend(n,$('#jb').value?new Date($('#jb').value).getTime():0,$('#jt').value?new Date($('#jt').value).getTime():0);
 async function gSend(n,b,t){const s=sm(),r=await G('tlock',{kelas:kk,bab:n,mode:'jadwal',b,t,semua:s});if(r){mc();KR=r.r;KNOW=r.now;gkr();toast('Jadwal Bab '+n+' tersimpan'+(s?' untuk semua kelas':' untuk kelas '+kk))}}
-async function gNilai(i){const r=await G('tnilai',{key:GU[i].key,nilai:$('#n'+i).value,komentar:$('#k'+i).value});if(r)toast('Nilai tersimpan')}
-
 const CH=[
 {e:'📖',t:'Al-Qur’an Menginspirasi: Meraih Kesuksesan',tj:['Menjelaskan kandungan Q.S. Al-Mujadilah: 11 dan Az-Zumar: 9','Menunjukkan semangat menuntut ilmu','Menerapkan literasi Islam yang kritis'],pk:['Al-Qur’an','Iman dan ilmu','Derajat tinggi','Sukses dunia akhirat'],
 ms:['Al-Qur’an mengajak manusia membaca, berpikir, dan belajar. Wahyu pertama, Iqra’, adalah perintah membaca.','Q.S. Al-Mujadilah: 11 menegaskan bahwa Allah meninggikan derajat orang beriman dan berilmu. Ilmu tanpa iman bisa menyesatkan, iman tanpa ilmu mudah terbawa arus.','Q.S. Az-Zumar: 9 menegaskan orang berilmu tidak sama dengan orang yang tidak berilmu. Keutamaan ilmu: jalan menuju surga dan amal jariyah bila bermanfaat bagi orang lain.','Literasi Islam: membaca sumber terpercaya, mengecek kebenaran, memahami konteks, mengamalkan, lalu berbagi dengan santun.'],
