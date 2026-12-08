@@ -472,7 +472,7 @@ function gt(){const g=GT[tab];
  $('#gb').innerHTML=`<div class="gbar">${tab==='h'?'':'<button class="sb" onclick="gGo(\'h\')">← Dashboard</button>'}<div class="gtl"><b>${g[0]} ${g[1]}</b><small>${g[2]}</small></div>${tab==='h'?'<button class="sb o" onclick="gOut()">Keluar</button>':`<div class="fw">${['s','u','k'].map(t=>`<button class="sb ${t===tab?'':'o'}" title="${GT[t][1]}" onclick="gGo('${t}')">${GT[t][0]}</button>`).join('')}</div>`}</div><div id="gx"></div>`;
  const x=$('#gx');
  if(tab==='h'){x.innerHTML=dashHtml();gh()}
- else if(tab==='s'){x.innerHTML=`<div id="gst" class="bento"></div><div class="c"><input id="gq" placeholder="🔍 Cari nama siswa" value="${esc(GQ)}" oninput="GQ=this.value;paint()"><div id="gch"></div><button class="b g" onclick="gForm()">+ Tambah siswa</button></div><div id="gl"></div>`;gl()}
+ else if(tab==='s'){x.innerHTML=`<div id="gst" class="bento"></div><div class="c"><input id="gq" placeholder="🔍 Cari nama siswa" value="${esc(GQ)}" oninput="GQ=this.value;paint()"><div id="gch"></div><button class="b g" onclick="gForm()">+ Tambah siswa</button><button class="b o" id="bcsv" onclick="gCsv(fk)">⬇ Unduh CSV Nilai Bab 1–5</button></div><div id="gl"></div>`;gl()}
  else if(tab==='u'){x.innerHTML='<div id="gst" class="bento"></div><div class="c"><div id="gch"></div></div><div id="gl"></div>';gu()}
  else{x.innerHTML='<div id="gl"></div>';gk()}}
 const dashHtml=()=>`<div class="bento"><div class="bt pr w2"><div><span class="k">PANTAUAN KELAS</span><h2 style="margin:2px 0;color:inherit;font-size:1.4rem">Selamat datang, Guru PAI</h2><p>Lihat kondisi kelas sekilas, lalu pilih menu di bawah.</p></div></div>
@@ -486,14 +486,29 @@ const dashHtml=()=>`<div class="bento"><div class="bt pr w2"><div><span class="k
 <div class="bt w2 ac" onclick="gGo('s')"><div class="ti">👥</div><div><h3>Data Siswa</h3><p>Pantau progres, nilai, dan status online tiap siswa. Tambah, ubah, hapus, atau reset XP.</p></div></div>
 <div class="bt w2 ac t2" onclick="gGo('u')"><div class="ti">✍️</div><div><h3>Nilai Uraian</h3><p>Baca jawaban uraian siswa, beri nilai 0 sampai 100 dan komentar.</p></div></div>
 <div class="bt w2 ac t3" onclick="gGo('k')"><div class="ti">🔒</div><div><h3>Kunci dan Jadwal Bab</h3><p>Buka atau tutup bab per kelas. Bisa dijadwalkan tutup otomatis, misalnya seminggu.</p></div></div>
-<div class="bt w2 ac t4" onclick="gBackup()"><div class="ti">💾</div><div><h3>Cadangkan ke Spreadsheet</h3><p>Salin semua data dari Firebase ke Spreadsheet sekarang. Otomatis juga tiap 5 menit.</p></div></div>
-<div class="bt w2 ac t1"><div class="ti">ℹ️</div><div><h3>Arti simbol</h3><p>🟢 online · 🔁 perlu remidi · ⚠ keluar halaman · 🔒 terkunci · ✓ selesai</p></div></div></div>`;
+<div class="bt w2 ac t4" onclick="gCsv('')"><div class="ti">📊</div><div><h3>Unduh CSV Nilai (Bab 1–5)</h3><p>Ekspor nilai ulangan &amp; uraian Bab 1–5 ke file CSV lengkap dengan kolom Nilai PSAS.</p></div></div>
+<div class="bt w2 ac" onclick="gBackup()"><div class="ti">💾</div><div><h3>Cadangkan ke Spreadsheet</h3><p>Salin semua data dari Firebase ke Spreadsheet sekarang. Otomatis juga tiap 5 menit.</p></div></div>
+<div class="bt w2 ac t2"><div class="ti">ℹ️</div><div><h3>Arti simbol</h3><p>🟢 online · 🔁 perlu remidi · ⚠ keluar halaman · 🔒 terkunci · ✓ selesai</p></div></div></div>`;
+const csvEsc=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+async function gCsv(k=''){if(!GL.length){const r=await G('tlist',{kelas:''});if(!r)return;GL=r.s}
+ const rows=GL.filter(x=>!k||x.kelas===k).slice().sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas))||(Number(a.absen)-Number(b.absen)));
+ if(!rows.length)return toast('Belum ada data siswa');
+ const hdr=['Kelas','No. Absen','Nama Siswa','UH Bab 1','UH Bab 2','UH Bab 3','UH Bab 4','UH Bab 5','Uraian Bab 1','Uraian Bab 2','Uraian Bab 3','Uraian Bab 4','Uraian Bab 5','Rata-rata UH (1-5)','Nilai PSAS'];
+ const lines=[hdr.map(csvEsc).join(',')];
+ rows.forEach(x=>{const uh=[1,2,3,4,5].map(n=>{const v=(x.pb||{})[n]||{};return v.l&&v.n!=null&&v.n!==''?Number(v.n):''});
+  const ur=[1,2,3,4,5].map(n=>{const u=(x.ub||{})[n];return u&&u.n?Math.round(u.s/u.n):''});
+  const valid=uh.filter(v=>v!=='');const avg=valid.length?Math.round(valid.reduce((a,b)=>a+b,0)/valid.length):'';
+  lines.push([x.kelas,x.absen,x.nama,...uh,...ur,avg,''].map(csvEsc).join(','))});
+ const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='Nilai-PAI-Bab1-5-'+(k?'Kelas-'+k:'Semua-Kelas')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ toast('File CSV berhasil diunduh ✓')}
 async function gh(){const [a,b]=await Promise.all([G('tlist',{kelas:''}),G('turaian',{kelas:''})]);if(!a||tab!=='h')return;GL=a.s;KN=a.n||null;if(b)GU=b.u;gListen();ghFill()}
 function ghFill(){if(tab!=='h'||!$('#d1'))return;GL.forEach(x=>Object.assign(x,pq(x)));const set=(i,v)=>{const e=$('#'+i);if(e)e.textContent=v};
  set('d1',GL.length);set('d2',GL.filter(x=>x.on).length);set('d3',GU.filter(u=>u.nilai==='').length);set('d4',GL.filter(x=>x.rm>0).length);set('d5',GL.filter(x=>gm('pel',x)).length);
  $('#d6').innerHTML=KS.map(k=>`<span class="fc2">${k}: ${GL.filter(x=>x.kelas===k).length}</span>`).join('')}
 async function gl(){const r=await G('tlist',{kelas:''});if(!r)return;GL=r.s;KN=r.n||null;gListen();paint()}
 function paint(){if(tab==='h')return ghFill();if(tab!=='s'||!$('#gl'))return;GL.forEach(x=>Object.assign(x,pq(x)));
+ const bc=$('#bcsv');if(bc)bc.textContent='⬇ Unduh CSV Nilai Bab 1–5'+(fk?' (Kelas '+fk+')':' (Semua Kelas)');
  const sc=GL.filter(x=>!fk||x.kelas===fk),st=(k,v,p,f,c)=>`<div class="bt ${c}" onclick="GF='${f}';paint()"><span class="k">${k}</span><div><span class="v">${v}</span><p>${p}</p></div></div>`;
  $('#gst').innerHTML=st('👥 SISWA',sc.length,fk?'kelas '+fk:'semua kelas','','')+st('🟢 ONLINE',sc.filter(x=>x.on).length,'sekarang','online','t3')+st('🔁 REMIDI',sc.filter(x=>x.rm>0).length,'perlu remidi','remidi','t4')+st('⚠ KELUAR',sc.filter(x=>gm('pel',x)).length,'halaman ulangan','pel','t2');
  const ch=(lab,cur,js,arr)=>`<small class="mut"><b>${lab}</b></small><div class="fw">${arr.map(([k,t])=>`<button class="fc ${cur===k?'on':''}" onclick="${js(k)}">${t}</button>`).join('')}</div>`;
