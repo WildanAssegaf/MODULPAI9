@@ -489,16 +489,16 @@ const dashHtml=()=>`<div class="bento"><div class="bt pr w2"><div><span class="k
 <div class="bt w2 ac t4" onclick="gCsv('')"><div class="ti">📊</div><div><h3>Unduh CSV Nilai (Bab 1–5)</h3><p>Ekspor nilai ulangan &amp; uraian Bab 1–5 ke file CSV lengkap dengan kolom Nilai PSAS.</p></div></div>
 <div class="bt w2 ac" onclick="gBackup()"><div class="ti">💾</div><div><h3>Cadangkan ke Spreadsheet</h3><p>Salin semua data dari Firebase ke Spreadsheet sekarang. Otomatis juga tiap 5 menit.</p></div></div>
 <div class="bt w2 ac t2"><div class="ti">ℹ️</div><div><h3>Arti simbol</h3><p>🟢 online · 🔁 perlu remidi · ⚠ keluar halaman · 🔒 terkunci · ✓ selesai</p></div></div></div>`;
-const csvEsc=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const csvEsc=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 async function gCsv(k=''){if(!GL.length){const r=await G('tlist',{kelas:''});if(!r)return;GL=r.s}
  const rows=GL.filter(x=>!k||x.kelas===k).slice().sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas))||(Number(a.absen)-Number(b.absen)));
  if(!rows.length)return toast('Belum ada data siswa');
  const hdr=['Kelas','No. Absen','Nama Siswa','UH Bab 1','UH Bab 2','UH Bab 3','UH Bab 4','UH Bab 5','Uraian Bab 1','Uraian Bab 2','Uraian Bab 3','Uraian Bab 4','Uraian Bab 5','Rata-rata UH (1-5)','Nilai PSAS'];
- const lines=[hdr.map(csvEsc).join(',')];
+ const lines=[hdr.map(csvEsc).join(';')];
  rows.forEach(x=>{const uh=[1,2,3,4,5].map(n=>{const v=(x.pb||{})[n]||{};return v.l&&v.n!=null&&v.n!==''?Number(v.n):''});
   const ur=[1,2,3,4,5].map(n=>{const u=(x.ub||{})[n];return u&&u.n?Math.round(u.s/u.n):''});
   const valid=uh.filter(v=>v!=='');const avg=valid.length?Math.round(valid.reduce((a,b)=>a+b,0)/valid.length):'';
-  lines.push([x.kelas,x.absen,x.nama,...uh,...ur,avg,''].map(csvEsc).join(','))});
+  lines.push([x.kelas,x.absen,x.nama,...uh,...ur,avg,''].map(csvEsc).join(';'))});
  const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='Nilai-PAI-Bab1-5-'+(k?'Kelas-'+k:'Semua-Kelas')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  toast('File CSV berhasil diunduh ✓')}
