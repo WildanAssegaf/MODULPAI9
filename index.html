@@ -275,18 +275,20 @@ let BK={};const BKP=fetch('bank-soal.html').then(r=>r.text()).then(t=>{BK=JSON.p
 const fmt=ts=>new Date(ts).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
 const lkText=n=>{const w=(ST.lock||{})[n]||{};return w.w==='t'?'Bab ini sudah ditutup sejak '+fmt(w.ts)+'.':w.w==='b'?'Bab ini baru dibuka pada '+fmt(w.ts)+'.':'Bab ini dikunci oleh guru.'};
 const lockMsg=()=>{$('#app').innerHTML=`<div class="c"><h3>🔒 Bab dikunci</h3><p>${lkText(bab)}</p><button class="b o" onclick="go('materi')">Kembali</button></div>`};
-const NEED={1:40,2:40,3:40,4:40,5:40},qs=()=>BK[bab]||CH[bab-1].Q.m,L=k=>'ABCDE'[k];
+const NEED={1:40,2:40,3:40,4:40,5:40,6:40},qs=()=>BK[bab]||CH[bab-1].Q.m,L=k=>'ABCDE'[k];
 const SA=['Pernyataan benar, alasan benar, dan keduanya berhubungan sebab-akibat','Pernyataan benar, alasan benar, tetapi tidak berhubungan sebab-akibat','Pernyataan benar, alasan salah','Pernyataan salah, alasan benar','Pernyataan dan alasan keduanya salah'];
 const rd=(i,o)=>o.map((x,j)=>`<label class="opt"><input type="radio" name="m${i}" value="${j}"><span>${L(j)}. ${x}</span></label>`).join('');
 function qh(q,i){const h=`<div class="c"><b>${i+1}. `;
  if(q.t==='pk')return h+`${q.q}</b><p class="mut">Pilih semua jawaban yang benar.</p>`+q.o.map((x,j)=>`<label class="opt"><input type="checkbox" name="m${i}" value="${j}"><span>${L(j)}. ${x}</span></label>`).join('')+'</div>';
+ if(q.t==='bs')return h+`Benar / Salah</b><p>${q.q}</p>`+rd(i,q.o||['Benar','Salah'])+'</div>';
  if(q.t==='jd')return h+`${q.q}</b>`+q.l.map((x,j)=>`<p>${j+1}. ${x}<select id="m${i}_${j}"><option value="">Pilih pasangan</option>${q.r.map((y,k)=>`<option value="${k}">${L(k)}. ${y}</option>`).join('')}</select></p>`).join('')+'</div>';
+ if(q.t==='st')return h+`Setuju / Tidak Setuju</b><p>${q.q}</p>`+rd(i,q.o||['Setuju','Tidak Setuju'])+'</div>';
  if(q.t==='sa')return h+`Sebab-akibat</b><p>Pernyataan: ${q.p}</p><p>Sebab: ${q.s}</p>`+rd(i,SA)+'</div>';
  return h+`${q.q}</b>`+rd(i,q.o)+'</div>'}
 function ga(q,i){if(q.t==='pk'){const a=[...document.querySelectorAll(`input[name=m${i}]:checked`)].map(e=>+e.value);return a.length?a:-1}
  if(q.t==='jd'){const a=q.l.map((x,j)=>$(`#m${i}_${j}`).value);return a.includes('')?-1:a.map(Number)}
  const e=document.querySelector(`input[name=m${i}]:checked`);return e?+e.value:-1}
-const fkun=(q,k)=>q.t==='jd'?k.map((v,j)=>`${j+1}-${L(v)}`).join(', '):Array.isArray(k)?k.map(L).join(', '):L(k);
+const fkun=(q,k)=>q.t==='jd'?k.map((v,j)=>`${j+1}-${L(v)}`).join(', '):q.t==='bs'?`${L(k)}. ${(q.o||['Benar','Salah'])[k]}`:q.t==='st'?`${L(k)}. ${(q.o||['Setuju','Tidak Setuju'])[k]}`:Array.isArray(k)?k.map(L).join(', '):L(k);
 let dT=null,pend=null,dirty=false;const ind=t=>{const e=$('#sv');if(e)e.textContent=t};
 function snap(){const Q=qs();return {mc:Q.map((q,i)=>{if(q.t==='pk')return [...document.querySelectorAll(`input[name=m${i}]:checked`)].map(e=>+e.value);
  if(q.t==='jd')return q.l.map((x,j)=>$(`#m${i}_${j}`).value);const e=document.querySelector(`input[name=m${i}]:checked`);return e?+e.value:null}),
@@ -333,7 +335,7 @@ addEventListener('beforeunload',e=>{if(QA){e.preventDefault();e.returnValue=''}}
 addEventListener('pagehide',()=>{if(QA&&S&&!away){try{navigator.sendBeacon(API,JSON.stringify({a:'pel',id:S.id,sid:S.sid,bab,tambah:1}))}catch(e){}}});
 ['copy','cut','paste','contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(QA){e.preventDefault();if(ev==='paste')toast('Tempel dinonaktifkan saat ulangan. Ketik jawabanmu sendiri.')}}));
 /* Latihan Materi: berlatih bebas, tidak masuk nilai */
-const KAT=[['semua','Semua jenis'],['pg','Pilihan ganda'],['pk','Pilihan ganda kompleks'],['jd','Menjodohkan'],['sa','Sebab-akibat']];
+const KAT=[['semua','Semua jenis'],['pg','Pilihan ganda'],['pk','Pilihan ganda kompleks'],['bs','Benar-Salah'],['jd','Menjodohkan'],['st','Setuju / Tidak Setuju'],['sa','Sebab-akibat']];
 let LMS={bab:1,kat:'semua',n:10};
 const shf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const qsOf=b=>BK[b]||CH[b-1].Q.m;
@@ -455,7 +457,7 @@ const G=(a,d)=>call(a,{token:T,kelas:fk,id:0,sid:0,...d});
 const md=h=>{const m=$('#md');m.innerHTML=`<div>${h}</div>`;m.hidden=false;m.onclick=e=>{if(e.target===m)mc()}};
 const mc=()=>{$('#md').hidden=true};
 function gForm(i){const x=i>=0?GL[i]:{nama:'',absen:'',kelas:fk||'9A',id:''};
- md(`<h3>${x.id?'Edit siswa':'Tambah siswa'}</h3><input id="gn" placeholder="Nama siswa" value="${esc(x.nama)}"><input id="ga" type="number" min="1" placeholder="Nomor absen" value="${esc(x.absen)}"><select id="gc">${opts(x.kelas)}</select><input id="gi" type="hidden" value="${esc(x.id)}"><button class="b" onclick="gSave()">Simpan</button><button class="b o" onclick="mc()">Batal</button>`)}
+ md(`<h3>${x.id?'Edit siswa':'Tambah siswa'}</h3><input id="gn" placeholder="Nama siswa" value="${esc(x.nama)}"><input id="ga" type="number" min="1" placeholder="Nomor absen" value="${esc(x.absen)}"><select id="gc">${opts(x.kelas)}</select><input id="gi" type="hidden" value="${x.id)}"><button class="b" onclick="gSave()">Simpan</button><button class="b o" onclick="mc()">Batal</button>`)}
 const pc=x=>Math.round(Object.values(x.pb||{}).reduce((a,v)=>a+(v.m?1:0)+(v.l?1:0),0)*5);
 const bt=x=>`<table class="tb"><tr><th>Bab</th><th>Materi</th><th>Ulangan</th><th>Uraian</th><th>Keluar</th></tr>${CH.map((c,i)=>{const n=i+1,v=(x.pb||{})[n]||{},u=(x.ub||{})[n];
  return `<tr><td>${n}</td><td>${v.m?'✓':'-'}</td><td>${v.l?(v.n==null?'✓':`<b class="${v.n<KKM?'no':'ok'}">${v.n}</b>`):'-'}</td><td>${u?(u.n?Math.round(u.s/u.n):'<small>menunggu</small>'):'-'}</td><td>${v.pel?`<b class="no">${v.pel}</b>`:'-'}</td></tr>`}).join('')}</table>`;
@@ -539,8 +541,8 @@ async function gSyncMaster(){toast('Memeriksa data siswa di server…');const r=
  md(`<h3>🔄 Sinkronisasi 158 Siswa Resmi</h3>
  <p>Data lama akan disesuaikan ke daftar resmi <b>tanpa menghapus progres, XP, nilai UH, maupun jawaban uraian anak</b>:</p>
  <p>• <b>${toUpdate.length}</b> akun lama diselaraskan ke nama/kelas/absen resmi (progres aman)<br>
- • <b>${toCreate.length}</b> siswa resmi baru ditambahkan ke daftar<br>
- • <b>${toDelete.length}</b> baris duplikat kosong dibersihkan</p>
+- <b>${toCreate.length}</b> siswa resmi baru ditambahkan ke daftar<br>
+- <b>${toDelete.length}</b> baris duplikat kosong dibersihkan</p>
  ${keptExtra.length?`<p class="mut"><small>Catatan: ${keptExtra.length} akun luar daftar yang memiliki nilai (${keptExtra.map(p=>esc(p.x.nama)+' '+p.x.kelas+'#'+p.x.absen).join(', ')}) tidak dihapus otomatis demi keamanan data.</small></p>`:''}
  <p id="syncst" class="ok"></p>
  ${(toUpdate.length+toCreate.length+toDelete.length)?`<button class="b g" id="bsync" onclick="runSyncMaster()">Jalankan Sinkronisasi Sekarang</button>`:'<p class="ok">Semua 158 data siswa sudah sinkron ✓</p>'}
