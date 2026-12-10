@@ -235,18 +235,21 @@ const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v
 const sortMaster=arr=>[...arr].sort((a,b)=>(KS.indexOf(a[0])-KS.indexOf(b[0]))||(Number(a[1])-Number(b[1])));
 function loadLocalMaster(){try{const raw=JSON.parse(lsg('master_siswa')||'null');if(Array.isArray(raw)&&raw.length){const p=raw.map(x=>[String(x[0]??x.k).trim().toUpperCase(),Number(x[1]??x.a),String(x[2]??x.n).trim()]).filter(x=>x[0]&&x[2]);if(p.length)return sortMaster(p)}}catch(e){}return sortMaster(DEFAULT_MASTER)}
 let MASTER_SISWA=loadLocalMaster(),masterLoaded=!!lsg('master_siswa'),masterTs=0;
-const MASTER_PATHS=['master_siswa','presence/_master_siswa','draft/_master_siswa'];
+const MASTER_REF='draft/master_siswa/1';
 const cleanStr=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
 function findMaster(nama,kelas){const cn=cleanStr(nama),ck=String(kelas??'').trim().toUpperCase();return MASTER_SISWA.find(m=>m[0]===ck&&cleanStr(m[2])===cn)||null}
-function parseMasterVal(v){if(!v)return null;const raw=Array.isArray(v)?v:(Array.isArray(v.list)?v.list:null);if(!raw||!raw.length)return null;
+function parseMasterVal(v){if(!v)return null;let raw=null;
+ if(typeof v.data==='string'){try{raw=JSON.parse(v.data)}catch(e){return null}}
+ else if(Array.isArray(v))raw=v;
+ else if(Array.isArray(v.list))raw=v.list;
+ if(!Array.isArray(raw)||!raw.length)return null;
  const list=raw.map(x=>Array.isArray(x)?[String(x[0]).trim().toUpperCase(),Number(x[1]),String(x[2]).trim()]:[String(x.k).trim().toUpperCase(),Number(x.a),String(x.n).trim()]).filter(x=>x[0]&&x[2]);
  return list.length?{ts:Number(v.ts)||0,list:sortMaster(list)}:null}
 async function saveMaster(arr){MASTER_SISWA=sortMaster(arr);masterLoaded=true;const now=Date.now();masterTs=now;lss('master_siswa',JSON.stringify(MASTER_SISWA));
  if(!DB)return;await AU;
- const payload={ts:now,list:MASTER_SISWA.map(([k,a,n])=>({k,a:Number(a),n:String(n)}))};
- let ok=false,lastErr=null;
- for(const p of MASTER_PATHS){try{await DB.ref(p).set(payload);ok=true;break}catch(e){lastErr=e}}
- if(!ok)throw lastErr||new Error('PERMISSION_DENIED')}
+ const json=JSON.stringify(MASTER_SISWA);
+ if(json.length>=39500)throw new Error('Data terlalu besar (maks 40KB)');
+ await DB.ref(MASTER_REF).set({data:json,ts:now})}
 document.documentElement.dataset.t=lsg('t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 function th(){const r=document.documentElement,n=r.dataset.t==='dark'?'light':'dark';r.dataset.t=n;lss('t',n)}
 let S=JSON.parse(lsg('sess')||'null'),ST={xp:0,prog:{},lb:[]},T=null,tab='s',fk='',page='home',bab=0,GL=[],GU=[],KN=null;
@@ -255,7 +258,7 @@ function applyRemoteMaster(v){const parsed=parseMasterVal(v);masterLoaded=true;i
  masterTs=parsed.ts;MASTER_SISWA=parsed.list;lss('master_siswa',JSON.stringify(MASTER_SISWA));syncSessionWithMaster();
  if(page==='guru'&&T&&tab==='m')gmPaint();if(page==='guru'&&T&&tab==='h')ghFill()}
 syncSessionWithMaster();
-if(DB){AU.then(()=>{MASTER_PATHS.forEach(p=>DB.ref(p).on('value',snap=>applyRemoteMaster(snap.val()),()=>{}))}).catch(()=>{masterLoaded=true;syncSessionWithMaster()})}else{masterLoaded=true;syncSessionWithMaster()}
+if(DB){AU.then(()=>{DB.ref(MASTER_REF).on('value',snap=>applyRemoteMaster(snap.val()),()=>{masterLoaded=true;syncSessionWithMaster()})}).catch(()=>{masterLoaded=true;syncSessionWithMaster()})}else{masterLoaded=true;syncSessionWithMaster()}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3200)};
 const api=(a,d)=>fetch(API,{method:'POST',body:JSON.stringify({a,id:S&&S.id,sid:S&&S.sid,...d})}).then(r=>r.json());
 async function call(a,d){try{const r=await api(a,d);if(r.kicked){forceOut();return null}if(!r.ok){toast(r.err==='Aksi tidak dikenal'?'Apps Script belum diperbarui. Deploy ulang dengan versi baru.':r.err||'Gagal');return null}return r}catch(e){toast('Koneksi gagal, coba lagi');return null}}
@@ -522,7 +525,7 @@ async function doLogin(){const nm=$('#ln').value,kl=$('#lk').value;
  if(!cleanStr(nm)||!kl)return toast('Isi Kelas dan Nama Lengkap');
  let m=findMaster(nm,kl);
  if(!m&&DB&&!masterLoaded){try{await AU;
-  for(const p of MASTER_PATHS){try{const s=await DB.ref(p).get();applyRemoteMaster(s.val())}catch(e){}}
+  const s=await DB.ref(MASTER_REF).get();applyRemoteMaster(s.val());
   m=findMaster(nm,kl)}catch(e){}}
  if(!m){const byName=MASTER_SISWA.find(x=>cleanStr(x[2])===cleanStr(nm));
   return toast(byName?'Kelas tidak sesuai dengan daftar resmi untuk nama tersebut.':'Nama lengkap atau kelas tidak sesuai daftar resmi. Periksa kembali ejaan nama lengkapmu.')}
@@ -539,7 +542,7 @@ const G=(a,d)=>call(a,{token:T,kelas:fk,id:0,sid:0,...d});
 const md=h=>{const m=$('#md');m.innerHTML=`<div>${h}</div>`;m.hidden=false;m.onclick=e=>{if(e.target===m)mc()}};
 const mc=()=>{$('#md').hidden=true};
 function gForm(i){const x=i>=0?GL[i]:{nama:'',absen:'',kelas:fk||'9A',id:''};
- md(`<h3>${x.id?'Edit siswa':'Tambah siswa'}</h3><input id="gn" placeholder="Nama siswa" value="${esc(x.nama)}"><input id="ga" type="number" min="1" placeholder="Nomor absen" value="${esc(x.absen)}"><select id="gc">${opts(x.kelas)}</select><input id="gi" type="hidden" value="${x.id}"><button class="b" onclick="gSave()">Simpan</button><button class="b o" onclick="mc()">Batal</button>`)}
+ md(`<h3>${x.id?'Edit siswa':'Tambah siswa'}</h3><input id="gn" placeholder="Nama siswa" value="${esc(x.nama)}"><input id="ga" type="number" min="1" placeholder="Nomor absen" value="${x.absen}"><select id="gc">${opts(x.kelas)}</select><input id="gi" type="hidden" value="${x.id}"><button class="b" onclick="gSave()">Simpan</button><button class="b o" onclick="mc()">Batal</button>`)}
 const pc=x=>Math.round(Object.values(x.pb||{}).reduce((a,v)=>a+(v.m?1:0)+(v.l?1:0),0)*5);
 const bt=x=>`<table class="tb"><tr><th>Bab</th><th>Materi</th><th>Ulangan</th><th>Uraian</th><th>Keluar</th></tr>${CH.map((c,i)=>{const n=i+1,v=(x.pb||{})[n]||{},u=(x.ub||{})[n];
  return `<tr><td>${n}</td><td>${v.m?'✓':'-'}</td><td>${v.l?(v.n==null?'✓':`<b class="${v.n<KKM?'no':'ok'}">${v.n}</b>`):'-'}</td><td>${u?(u.n?Math.round(u.s/u.n):'<small>menunggu</small>'):'-'}</td><td>${v.pel?`<b class="no">${v.pel}</b>`:'-'}</td></tr>`}).join('')}</table>`;
@@ -559,7 +562,7 @@ let GQ='',GF='',UF='tunggu',UB=0,MQ='',MK='9A';
 const GT={
  h:['🏠','Dashboard Guru','Ringkasan kelas dan pintasan ke semua fitur.'],
  m:['📋','Data Resmi Siswa','Edit nama, kelas, absen, atau tambah/hapus siswa resmi untuk login.'],
- s:['👥','Data Siswa','Pantau progres dan status online. Tambah, ubah, atau hapus siswa.'],
+ s:['👥','Data Siswa','Pantau progres dan status online. Tambah, ubah, hapus, atau reset siswa.'],
  u:['✍️','Nilai Uraian','Beri nilai dan komentar pada jawaban uraian.'],
  k:['🔒','Kunci dan Jadwal Bab','Atur bab yang boleh dibuka tiap kelas, termasuk jadwal otomatis.']
 };
