@@ -95,15 +95,15 @@ body:not(.out) nav a{flex:1;display:flex;flex-direction:column;align-items:cente
 body:not(.out) nav a .ni{font-size:1.25rem;line-height:1;padding:4px 16px;border-radius:14px}
 body:not(.out) nav a.on{color:var(--onprc)}body:not(.out) nav a.on .ni{background:var(--prc)}
 
-/* Navigasi header pada Landing Page (seperti gambar) */
+/* Navigasi header pada Landing Page & Laman Guru (seperti gambar) */
 body.out .mnb{display:none}
 body.out header{justify-content:space-between}
 body.out nav{display:none!important}
 @media(min-width:860px){
-  body.out nav{display:flex!important;align-items:center;gap:6px;width:auto;order:0;margin-left:auto;margin-right:10px}
-  body.out nav a{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;border:1px solid transparent;color:var(--mut);font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap}
-  body.out nav a:hover{color:var(--ink);background:var(--sc)}
-  body.out nav a.on{color:var(--ink);background:var(--sc);border-color:var(--pr)}
+  body.out nav{display:flex!important;align-items:center;gap:6px;width:auto;order:0;margin-left:auto;margin-right:10px;padding:4px;border-radius:999px;background:var(--sc);border:1px solid var(--ln)}
+  body.out nav a{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;border:0;color:var(--mut);font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+  body.out nav a:hover{color:var(--ink)}
+  body.out nav a.on{color:#fff;background:#1d63dc}
   body.out nav a .ni{font-size:1rem}
 }
 body.qz nav,body.qz .mnb,body.qz #mn{display:none!important}
@@ -149,7 +149,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pr);outline:0;box-sha
 .ring{--p:0;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--pr) calc(var(--p)*1%),color-mix(in srgb,var(--pr) 22%,transparent) 0);display:grid;place-items:center}
 .ring b{width:64px;height:64px;border-radius:50%;background:var(--t2);display:grid;place-items:center;font-size:1.05rem;color:var(--onprc)}
 
-/* Landing Page (seperti gambar) */
+/* Landing Page & Laman Guru Login (seperti gambar) */
 .lp-top{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
 @media(min-width:820px){.lp-top{grid-template-columns:1.05fr .95fr;align-items:stretch}}
 .lp-hero{position:relative;overflow:hidden;border-radius:26px;padding:32px 28px;background:linear-gradient(135deg,#1d63dc 0%,#1448b5 100%);color:#fff;display:flex;flex-direction:column;justify-content:center}
@@ -177,8 +177,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--pr);outline:0;box-sha
 :root[data-t=dark] .lp-c1{background:#1a2742;color:#e6ecf8;border:1px solid #2a3a5a}
 .lp-c2{background:#67c6f7;color:#06233d}
 .lp-c3{background:#fcd34d;color:#2b1c00}
+.lg-wrap{margin-top:18px}
+.lg-title{margin:0 0 16px;font-size:1.85rem;font-weight:800;color:var(--ink)}
+.lg-grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:820px){.lg-grid{grid-template-columns:1fr 1fr;align-items:stretch}}
+.lg-info{justify-content:flex-start;padding:30px 28px}
+.lg-info h3{margin:0 0 10px;font-size:1.25rem;font-weight:800;color:#fff}
+.lg-info p{margin:0;font-size:.98rem;line-height:1.65;color:rgba(255,255,255,.92)}
 
-/* Laman Guru (bento) */
+/* Laman Guru Dashboard (bento) */
 #md{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:#000a}#md[hidden]{display:none}
 #md>div{width:100%;max-width:440px;max-height:90vh;overflow:auto;padding:20px;border-radius:24px;background:var(--cd)}
 .tb{width:100%;border-collapse:collapse;font-size:.92rem}.tb th{text-align:left;padding:4px;font-size:.78rem;color:var(--mut)}
@@ -245,7 +252,7 @@ setInterval(()=>{if(page==='guru'&&T&&tab==='s')paint()},5000);
 async function load(){const r=await call('state');if(r)ST=r}
 function render(){qoff();$('#app').onchange=$('#app').oninput=null;
  const cur=page==='bab'?'materi':page==='quiz'?'latihan':page;
- const isOut=!S&&page!=='guru';
+ const isOut=!S&&!T;
  const navList=isOut?NAV.filter(n=>n[0]!=='progres'):NAV.filter(n=>n[0]!=='guru');
  $('#nav').innerHTML=navList.map(n=>{const i=n[1].indexOf(' ');return `<a class="${cur===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ni">${n[1].slice(0,i)}</span><span>${n[1].slice(i+1)}</span></a>`}).join('');
  $('#mn').innerHTML=`<a onclick="$('#mn').classList.remove('open');go('guru')">🎓 Laman Guru</a>`+(S?`<a onclick="out()">🚪 Keluar: ${esc(S.nama)} (${S.kelas}/${S.absen})</a>`:'');$('#mn').classList.remove('open');
@@ -469,7 +476,24 @@ async quiz(){const c=CH[bab-1];await BKP;if(LK(bab))return lockMsg();if(!P(bab).
  $('#app').innerHTML=`<h2>Ulangan Harian Bab ${bab}</h2><p id="sv" class="mut">Jawaban tersimpan otomatis.</p>${RM(bab)?`<div class="c"><b class="no">Remidi</b><p>Nilai pilihan ganda sebelumnya ${P(bab).n} (di bawah ${KKM}). Kerjakan lagi untuk memperbaiki. Nilai terbaik yang dipakai.</p></div>`:''}${qs().map(qh).join('')}
 ${c.Q.u.map((q,i)=>`<div class="c"><b>Uraian ${i+1}. ${q}</b><textarea id="u${i}" rows="4" placeholder="Tulis jawabanmu"></textarea></div>`).join('')}<button class="b g" onclick="sendQ()">${RM(bab)?'Kirim jawaban remidi':'Kirim jawaban (+20 XP)'}</button>`;qon();await restore()},
 async progres(){await PROGRES()},
-guru(){if(!T)return $('#app').innerHTML=`<div class="bento"><div class="bt pr w2"><div class="ti">🎓</div><div><h2 style="margin:0;color:inherit">Laman Guru</h2><p>Masuk untuk memantau siswa, menilai jawaban uraian, dan mengatur bab.</p></div></div></div><div class="c"><input id="gp" type="password" placeholder="Password guru" onkeydown="if(event.key==='Enter')gLogin()"><button class="b g" onclick="gLogin()">Masuk</button><button class="b o" onclick="go('home')">← Halaman siswa</button></div>`;
+guru(){if(!T)return $('#app').innerHTML=`
+<div class="lg-wrap">
+  <h1 class="lg-title">Laman Guru</h1>
+  <div class="lg-grid">
+    <div class="lp-form">
+      <label class="lp-lbl" for="gp">Password guru</label>
+      <input id="gp" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')gLogin()">
+      <div class="lp-btns" style="margin-top:10px">
+        <button class="b lp-btn-p" style="flex:0 0 auto;padding:0 28px" onclick="gLogin()">Masuk sebagai guru</button>
+        <button class="b lp-btn-s" style="flex:0 0 auto;padding:0 20px" onclick="go('home')">Kembali</button>
+      </div>
+    </div>
+    <div class="lp-hero lg-info">
+      <h3>Khusus guru</h3>
+      <p>Atur jadwal &amp; kunci materi tiap bab, reset pelanggaran keluar tab, kelola data siswa, dan unduh CSV nilai.</p>
+    </div>
+  </div>
+</div>`;
  $('#app').innerHTML='<div id="gb"></div>';gt()}};
 
 async function doLogin(){const nm=$('#ln').value,ab=$('#la').value,kl=$('#lk').value;
