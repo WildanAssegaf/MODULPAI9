@@ -275,7 +275,7 @@ let BK={};const BKP=fetch('bank-soal.html').then(r=>r.text()).then(t=>{BK=JSON.p
 const fmt=ts=>new Date(ts).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
 const lkText=n=>{const w=(ST.lock||{})[n]||{};return w.w==='t'?'Bab ini sudah ditutup sejak '+fmt(w.ts)+'.':w.w==='b'?'Bab ini baru dibuka pada '+fmt(w.ts)+'.':'Bab ini dikunci oleh guru.'};
 const lockMsg=()=>{$('#app').innerHTML=`<div class="c"><h3>🔒 Bab dikunci</h3><p>${lkText(bab)}</p><button class="b o" onclick="go('materi')">Kembali</button></div>`};
-const NEED={1:40,2:40,3:40,4:40,5:40,6:40},qs=()=>BK[bab]||CH[bab-1].Q.m,L=k=>'ABCDE'[k];
+const NEED={1:40,2:40,3:40,4:40,5:40,6:40,7:40,8:40,9:40,10:40},qs=()=>BK[bab]||CH[bab-1].Q.m,L=k=>'ABCDE'[k];
 const SA=['Pernyataan benar, alasan benar, dan keduanya berhubungan sebab-akibat','Pernyataan benar, alasan benar, tetapi tidak berhubungan sebab-akibat','Pernyataan benar, alasan salah','Pernyataan salah, alasan benar','Pernyataan dan alasan keduanya salah'];
 const rd=(i,o)=>o.map((x,j)=>`<label class="opt"><input type="radio" name="m${i}" value="${j}"><span>${L(j)}. ${x}</span></label>`).join('');
 function qh(q,i){const h=`<div class="c"><b>${i+1}. `;
