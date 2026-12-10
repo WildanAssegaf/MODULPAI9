@@ -234,20 +234,28 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const sortMaster=arr=>[...arr].sort((a,b)=>(KS.indexOf(a[0])-KS.indexOf(b[0]))||(Number(a[1])-Number(b[1])));
 function loadLocalMaster(){try{const raw=JSON.parse(lsg('master_siswa')||'null');if(Array.isArray(raw)&&raw.length){const p=raw.map(x=>[String(x[0]??x.k).trim().toUpperCase(),Number(x[1]??x.a),String(x[2]??x.n).trim()]).filter(x=>x[0]&&x[2]);if(p.length)return sortMaster(p)}}catch(e){}return sortMaster(DEFAULT_MASTER)}
-let MASTER_SISWA=loadLocalMaster(),masterLoaded=!!lsg('master_siswa');
+let MASTER_SISWA=loadLocalMaster(),masterLoaded=!!lsg('master_siswa'),masterTs=0;
+const MASTER_PATHS=['master_siswa','presence/_master_siswa','draft/_master_siswa'];
 const cleanStr=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
 function findMaster(nama,kelas){const cn=cleanStr(nama),ck=String(kelas??'').trim().toUpperCase();return MASTER_SISWA.find(m=>m[0]===ck&&cleanStr(m[2])===cn)||null}
-async function saveMaster(arr){MASTER_SISWA=sortMaster(arr);masterLoaded=true;lss('master_siswa',JSON.stringify(MASTER_SISWA));
- if(DB){await AU;await DB.ref('master_siswa').set(MASTER_SISWA.map(([k,a,n])=>({k,a:Number(a),n:String(n)})))}}
+function parseMasterVal(v){if(!v)return null;const raw=Array.isArray(v)?v:(Array.isArray(v.list)?v.list:null);if(!raw||!raw.length)return null;
+ const list=raw.map(x=>Array.isArray(x)?[String(x[0]).trim().toUpperCase(),Number(x[1]),String(x[2]).trim()]:[String(x.k).trim().toUpperCase(),Number(x.a),String(x.n).trim()]).filter(x=>x[0]&&x[2]);
+ return list.length?{ts:Number(v.ts)||0,list:sortMaster(list)}:null}
+async function saveMaster(arr){MASTER_SISWA=sortMaster(arr);masterLoaded=true;const now=Date.now();masterTs=now;lss('master_siswa',JSON.stringify(MASTER_SISWA));
+ if(!DB)return;await AU;
+ const payload={ts:now,list:MASTER_SISWA.map(([k,a,n])=>({k,a:Number(a),n:String(n)}))};
+ let ok=false,lastErr=null;
+ for(const p of MASTER_PATHS){try{await DB.ref(p).set(payload);ok=true;break}catch(e){lastErr=e}}
+ if(!ok)throw lastErr||new Error('PERMISSION_DENIED')}
 document.documentElement.dataset.t=lsg('t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 function th(){const r=document.documentElement,n=r.dataset.t==='dark'?'light':'dark';r.dataset.t=n;lss('t',n)}
 let S=JSON.parse(lsg('sess')||'null'),ST={xp:0,prog:{},lb:[]},T=null,tab='s',fk='',page='home',bab=0,GL=[],GU=[],KN=null;
 function syncSessionWithMaster(){if(!S||!masterLoaded)return;const _m=findMaster(S.nama,S.kelas);if(_m){if(S.nama!==_m[2]||S.absen!==_m[1]){S.nama=_m[2];S.absen=_m[1];lss('sess',JSON.stringify(S))}}else{out()}}
+function applyRemoteMaster(v){const parsed=parseMasterVal(v);masterLoaded=true;if(!parsed||parsed.ts<masterTs)return;
+ masterTs=parsed.ts;MASTER_SISWA=parsed.list;lss('master_siswa',JSON.stringify(MASTER_SISWA));syncSessionWithMaster();
+ if(page==='guru'&&T&&tab==='m')gmPaint();if(page==='guru'&&T&&tab==='h')ghFill()}
 syncSessionWithMaster();
-if(DB){AU.then(()=>DB.ref('master_siswa').on('value',snap=>{const v=snap.val();masterLoaded=true;
- if(Array.isArray(v)&&v.length){const p=v.map(x=>Array.isArray(x)?[String(x[0]).trim().toUpperCase(),Number(x[1]),String(x[2]).trim()]:[String(x.k).trim().toUpperCase(),Number(x.a),String(x.n).trim()]).filter(x=>x[0]&&x[2]);
-  if(p.length){MASTER_SISWA=sortMaster(p);lss('master_siswa',JSON.stringify(MASTER_SISWA));syncSessionWithMaster();if(page==='guru'&&T&&tab==='m')gmPaint();if(page==='guru'&&T&&tab==='h')ghFill()}}
- else{syncSessionWithMaster()}})).catch(()=>{masterLoaded=true;syncSessionWithMaster()})}else{masterLoaded=true;syncSessionWithMaster()}
+if(DB){AU.then(()=>{MASTER_PATHS.forEach(p=>DB.ref(p).on('value',snap=>applyRemoteMaster(snap.val()),()=>{}))}).catch(()=>{masterLoaded=true;syncSessionWithMaster()})}else{masterLoaded=true;syncSessionWithMaster()}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3200)};
 const api=(a,d)=>fetch(API,{method:'POST',body:JSON.stringify({a,id:S&&S.id,sid:S&&S.sid,...d})}).then(r=>r.json());
 async function call(a,d){try{const r=await api(a,d);if(r.kicked){forceOut();return null}if(!r.ok){toast(r.err==='Aksi tidak dikenal'?'Apps Script belum diperbarui. Deploy ulang dengan versi baru.':r.err||'Gagal');return null}return r}catch(e){toast('Koneksi gagal, coba lagi');return null}}
@@ -513,9 +521,9 @@ guru(){if(!T)return $('#app').innerHTML=`
 async function doLogin(){const nm=$('#ln').value,kl=$('#lk').value;
  if(!cleanStr(nm)||!kl)return toast('Isi Kelas dan Nama Lengkap');
  let m=findMaster(nm,kl);
- if(!m&&DB&&!masterLoaded){try{await AU;const v=(await DB.ref('master_siswa').get()).val();masterLoaded=true;
-  if(Array.isArray(v)&&v.length){const p=v.map(x=>Array.isArray(x)?[String(x[0]).trim().toUpperCase(),Number(x[1]),String(x[2]).trim()]:[String(x.k).trim().toUpperCase(),Number(x.a),String(x.n).trim()]).filter(x=>x[0]&&x[2]);
-   if(p.length){MASTER_SISWA=sortMaster(p);lss('master_siswa',JSON.stringify(MASTER_SISWA));m=findMaster(nm,kl)}}}catch(e){}}
+ if(!m&&DB&&!masterLoaded){try{await AU;
+  for(const p of MASTER_PATHS){try{const s=await DB.ref(p).get();applyRemoteMaster(s.val())}catch(e){}}
+  m=findMaster(nm,kl)}catch(e){}}
  if(!m){const byName=MASTER_SISWA.find(x=>cleanStr(x[2])===cleanStr(nm));
   return toast(byName?'Kelas tidak sesuai dengan daftar resmi untuk nama tersebut.':'Nama lengkap atau kelas tidak sesuai daftar resmi. Periksa kembali ejaan nama lengkapmu.')}
  const r=await call('login',{id:0,sid:0,nama:m[2],absen:m[1],kelas:m[0]});if(!r)return;
@@ -613,11 +621,11 @@ async function gmSave(idx){const kl=$('#m_kl').value.trim().toUpperCase(),ab=Num
  const old=idx>=0?[...MASTER_SISWA[idx]]:null;
  const next=[...MASTER_SISWA];
  if(idx>=0)next[idx]=[kl,ab,nm];else next.push([kl,ab,nm]);
- try{await saveMaster(next)}catch(e){toast('Gagal menyimpan ke server');if(btn)btn.disabled=false;return}
+ try{await saveMaster(next)}catch(e){toast('Gagal menyimpan ke server ('+(e.code||e.message||'error')+')');if(btn)btn.disabled=false;return}
  // Selaraskan juga dengan data akun siswa di server agar XP/nilai tetap terhubung
  try{if(!GL.length){const r=await G('tlist',{kelas:''});if(r)GL=r.s}
   let rec=null;
-  if(old){rec=GL.find(x=>x.kelas===old[0]&&cleanStr(x.nama)===cleanStr(old[2]))||GL.find(x=>x.kelas===old[0]&&Number(x.absen)===Number(old[1]))}
+  if(old){rec=GL.find(x=>x.kelas===old[0]&&cleanStr(x.nama)===cleanStr(old[2]))||GL.find(x=>x.kelas===old[0]&&normNm(x.nama)===normNm(old[2]))||GL.find(x=>x.kelas===old[0]&&Number(x.absen)===Number(old[1]))}
   if(!rec){rec=GL.find(x=>x.kelas===kl&&cleanStr(x.nama)===cleanStr(nm))}
   await G('tsave',{s:{id:rec?rec.id:'',nama:nm,absen:ab,kelas:kl}});
   const r2=await G('tlist',{kelas:''});if(r2)GL=r2.s;
@@ -626,7 +634,7 @@ async function gmSave(idx){const kl=$('#m_kl').value.trim().toUpperCase(),ab=Num
 async function gmDel(idx){const m=MASTER_SISWA[idx];if(!m)return;
  if(!confirm(`Hapus "${m[2]}" (Kelas ${m[0]}, Absen ${m[1]}) dari daftar resmi login?\n\nSiswa tidak akan bisa login lagi dengan nama ini. Data nilai lama di server tidak ikut terhapus kecuali dihapus di menu Data Siswa.`))return;
  const next=MASTER_SISWA.filter((_,i)=>i!==idx);
- try{await saveMaster(next);gmPaint();toast(m[2]+' dihapus dari daftar resmi ✓')}catch(e){toast('Gagal menghapus data')}}
+ try{await saveMaster(next);gmPaint();toast(m[2]+' dihapus dari daftar resmi ✓')}catch(e){toast('Gagal menghapus data ('+(e.code||e.message||'error')+')')}}
 function gmBulkForm(){const k0=MK||'9A';
  const getLines=k=>MASTER_SISWA.filter(m=>m[0]===k).sort((a,b)=>a[1]-b[1]).map(m=>m[2]).join('\n');
  md(`<h3>📝 Edit Massal per Kelas</h3>
@@ -645,9 +653,9 @@ async function gmBulkSave(){const kl=$('#bk_kl').value.trim().toUpperCase();
  const btn=$('#bk_sv');if(btn)btn.disabled=true;
  const others=MASTER_SISWA.filter(m=>m[0]!==kl);
  const updated=lines.map((nm,i)=>[kl,i+1,nm]);
- try{await saveMaster([...others,...updated]);MK=kl;mc();gmPaint();toast(`Daftar resmi kelas ${kl} (${updated.length} siswa) tersimpan ✓`)}catch(e){toast('Gagal menyimpan daftar kelas');if(btn)btn.disabled=false}}
+ try{await saveMaster([...others,...updated]);MK=kl;mc();gmPaint();toast(`Daftar resmi kelas ${kl} (${updated.length} siswa) tersimpan ✓`)}catch(e){toast('Gagal menyimpan daftar kelas ('+(e.code||e.message||'error')+')');if(btn)btn.disabled=false}}
 async function gmResetDefault(){if(!confirm('Kembalikan daftar resmi siswa ke data awal (158 siswa)? Perubahan yang pernah dibuat pada daftar resmi akan ditimpa.'))return;
- try{await saveMaster(DEFAULT_MASTER);gmPaint();toast('Daftar resmi dikembalikan ke 158 siswa awal ✓')}catch(e){toast('Gagal mereset daftar resmi')}}
+ try{await saveMaster(DEFAULT_MASTER);gmPaint();toast('Daftar resmi dikembalikan ke 158 siswa awal ✓')}catch(e){toast('Gagal mereset daftar resmi ('+(e.code||e.message||'error')+')')}}
 
 const csvEsc=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const normNm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\b(muhammad|muhamad|m)\b/g,'muh').replace(/\s+/g,' ').trim();
@@ -656,14 +664,14 @@ function simNm(a,b){if(a===b)return 1;const ta=new Set(a.split(' ')),tb=new Set(
  if(ta.has('rono')&&tb.has('rono'))return .95;
  if(ta.has('danio')&&tb.has('danio'))return .95;
  if(ta.has('torikoh')&&tb.has('torikoh'))return .95;
- if(ta.has('khoirul')&&ta.has('anwar')&&tb.has('khoirul')&&tb.has('anwar'))return .95;
+ if(ta.has('khoirul')&&tb.has('khoirul')&&ta.has('anwar')&&tb.has('anwar'))return .95;
  if((ta.has('aldyano')||ta.has('aldiano'))&&(tb.has('aldyano')||tb.has('aldiano')))return .95;
- if(ta.has('desta')&&ta.has('zayyan')&&tb.has('desta')&&tb.has('zayyan'))return .95;
+ if(ta.has('desta')&&tb.has('desta')&&ta.has('zayyan')&&tb.has('zayyan'))return .95;
  if(ta.has('alfatah')&&tb.has('alfatah'))return .95;
  if(ta.has('chalista')&&tb.has('chalista'))return .95;
  if(ta.has('evelyn')&&tb.has('evelyn'))return .95;
  if(ta.has('vinna')&&tb.has('vinna'))return .95;
- if(ta.has('yudha')&&ta.has('surya')&&tb.has('yudha')&&tb.has('surya'))return .95;
+ if(ta.has('yudha')&&tb.has('yudha')&&ta.has('surya')&&tb.has('surya'))return .95;
  if(ta.has('anantasya')&&tb.has('anantasya'))return .95;
  const m=a.length,n=b.length;if(!m||!n)return 0;
  const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));let best=0;
