@@ -95,7 +95,7 @@ body:not(.out) nav a{flex:1;display:flex;flex-direction:column;align-items:cente
 body:not(.out) nav a .ni{font-size:1.25rem;line-height:1;padding:4px 16px;border-radius:14px}
 body:not(.out) nav a.on{color:var(--onprc)}body:not(.out) nav a.on .ni{background:var(--prc)}
 
-/* Navigasi header pada Landing Page & Laman Guru (seperti gambar) */
+/* Navigasi header pada Landing Page & Laman Guru */
 body.out .mnb{display:none}
 body.out header{justify-content:space-between}
 body.out nav{display:none!important}
@@ -186,10 +186,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--pr);outline:0;box-sha
 
 /* Laman Guru Dashboard (bento) */
 #md{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:#000a}#md[hidden]{display:none}
-#md>div{width:100%;max-width:440px;max-height:90vh;overflow:auto;padding:20px;border-radius:24px;background:var(--cd)}
+#md>div{width:100%;max-width:460px;max-height:90vh;overflow:auto;padding:20px;border-radius:24px;background:var(--cd)}
 .tb{width:100%;border-collapse:collapse;font-size:.92rem}.tb th{text-align:left;padding:4px;font-size:.78rem;color:var(--mut)}
 .tb td{padding:10px 4px;border-top:1px solid var(--ln);overflow-wrap:anywhere}.tb td:nth-child(1){width:20px}.tb td:nth-child(n+3){width:42px}
 .tb tr.r{cursor:pointer}.tb tr.r:active{background:color-mix(in srgb,var(--g2) 12%,transparent)}
+.tb-m td{padding:10px 6px;border-top:1px solid var(--ln);vertical-align:middle}
+.tb-m td:nth-child(1){width:44px;text-align:center;font-weight:700}
+.tb-m td:nth-child(3){width:54px;text-align:center}
+.tb-m td:nth-child(4){width:118px;text-align:right;white-space:nowrap}
+.mb-act{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 11px;border-radius:999px;border:1.5px solid var(--ln);background:var(--sf);color:var(--pr);font:700 .78rem Cairo,sans-serif;cursor:pointer;margin-left:4px}
+.mb-act.del{color:#c0392b;border-color:#f5c2be;background:#fff5f4}
+:root[data-t=dark] .mb-act.del{background:#3a1918;border-color:#692c2a;color:#ff9e99}
 .gbar{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
 .gtl{flex:1;min-width:160px;display:flex;flex-direction:column;line-height:1.3}.gtl b{font-size:1.15rem;color:var(--pr)}.gtl small{color:var(--mut)}
 .sb{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--pr);color:var(--onpr);font:700 .85rem Cairo,sans-serif;cursor:pointer}
@@ -222,15 +229,25 @@ function pres(){if(!DB||!S)return;AU.then(()=>{
 function gListen(){if(!DB||gOn)return;gOn=1;AU.then(()=>DB.ref('presence').on('value',s=>{PR=s.val()||{};paint()}))}
 function pq(x){if(!DB)return{};const p=PR[x.id];return p?{on:!!p.on&&Date.now()+OFF-p.t<75000,bab:p.b,pg:p.p,seen:p.t-OFF}:{on:false,bab:null,pg:null,seen:null}}
 const $=s=>document.querySelector(s),KS=['A','B','C','D','E'].map(x=>'9'+x);
-const MASTER_SISWA=[["9A",1,"ADINDA MEISYA PUTRI"],["9A",2,"ADINDA PUTRI NOVA ELIANTI"],["9A",3,"AHMAD FIRAS FAIQ"],["9A",4,"ANANTASYA KUSUMAWARDANI ADITYA"],["9A",5,"ASYIFA MAULIDYA RAHMA"],["9A",6,"AURELLITA APRILIANI"],["9A",7,"DESTA ZAYYAN ANDRIYA PUTRA"],["9A",8,"FADHILA CALLYSTA PUTRI"],["9A",9,"FAUZAN DZIKRI"],["9A",10,"FREDI DWI WICAKSONO"],["9A",11,"IRAWAN RIZKI RAMADHAN"],["9A",12,"ISNI RAHMA SEPTIANI"],["9A",13,"JASEN TAN KITSEN"],["9A",14,"KARAISSA ARDENIA RAKHMAD"],["9A",15,"KAYLA SEPTYANDITA"],["9A",16,"KHOIRUL AZZAM"],["9A",17,"LUCKY TIO SAPUTRA"],["9A",18,"MAELANI AYU LESTARI"],["9A",19,"MAHARDIKA EZRA PRATAMA"],["9A",20,"MUHAMMAD ALDYANO RIZQI SAPUTRA"],["9A",21,"MUHAMMAD FAHRI AL ASRORI"],["9A",22,"M. LUTHFY OKTOVIANSYAH"],["9A",23,"MUHAMMAD SYAHID"],["9A",24,"NABILAH JANA ANASTASYA"],["9A",25,"NADHIRA NASYA NIRVANA"],["9A",26,"NATANAYLA INDIRA NURAINI"],["9A",27,"NAWWAR HIBBAN JAMALUDDIN"],["9A",28,"NAZIHA RADISTASYARIFA"],["9A",29,"NIZAM ARIEL FRISTIAWAN"],["9A",30,"NUR FIKRI MAULANA"],["9A",31,"TORIKOH KHABIBI"],["9A",32,"ZAFRAN ARASYAD"],["9B",1,"ABYAN HABIB ALFAROSSI"],["9B",2,"ACHMAD FACHTIR"],["9B",3,"AHMAD FUADY MUHTAROM"],["9B",4,"APRISKA DEA RAHMADHANI"],["9B",5,"ANANDA DEVA SETIYANTO"],["9B",6,"ANANDA VALEN FEBRIAN"],["9B",7,"APRILIA CAHAYA ISANI"],["9B",8,"CINDY AULIA"],["9B",9,"FAREN WIRA NAYAKA"],["9B",10,"FAVIAN YUDHA RASENDRIYA"],["9B",11,"FIRHODOTUL AWALIYAH"],["9B",12,"HAYU FAYYAZA"],["9B",13,"IBRA MAULANA FIRMANSAH"],["9B",14,"IQBAL MASHULIL MAULA"],["9B",15,"JALIL RIZQULLAH"],["9B",16,"KIRANA AZZALEA ALMAIRA"],["9B",17,"LIVIANA ZIKA AULIA"],["9B",18,"M DIVO NAUFAL RAMADHANI"],["9B",19,"MALIDA DESTYA PUTRI"],["9B",20,"MELVIN DELIFRANCE JONATAN RAKHA AL FATIH"],["9B",21,"MILA DIVATUL HUSNA"],["9B",22,"MUHAMMAD FARRAS HAKIM"],["9B",23,"MUHAMMAD FATIR"],["9B",24,"MUHAMMAD KHOIRUL ANWAR"],["9B",25,"MUHAMMAD SAKHA NAEWA"],["9B",26,"NABILA NUR AULIA"],["9B",27,"NABILA SYIFA AIZAHRANI"],["9B",28,"NAYAKA QUEENA PUTRI SISWANTO"],["9B",29,"RIZQULLAH KEYSHA IMANI"],["9B",30,"SILVIA ALFIZZAHRA"],["9B",31,"TSAMARA FAURA SHALFA"],["9B",32,"YUDHA SURYA PERWIRA"],["9C",1,"AFIKA JUHITA ANGELICK"],["9C",2,"ALFATAH RIFKYAN PUTRA"],["9C",3,"ARSAKHA ANNUR VIRENDRA"],["9C",4,"ARYA HARJA MUKTI"],["9C",5,"ATHA INPHALOSA"],["9C",6,"ATHAYA AZFI AZIS"],["9C",7,"CHALISTA FARANIA PUTRI"],["9C",8,"DWI ARYA BA'ARIF"],["9C",9,"FADILA AINURROCHMAH"],["9C",10,"JAUHAR TAUKHID YUSUF WICAKSONO"],["9C",11,"KAMILA ELVINA"],["9C",12,"KENZIE JAVAS NISCALA"],["9C",13,"KHORIB AL BUKHORI"],["9C",14,"MEYSHA ADELLIA RAMADHANI"],["9C",15,"MUHAMAD DAVA SAPUTRA"],["9C",16,"MUHAMAD FAJAR PRADIPTA"],["9C",17,"MUHAMMAD AHYAR AL FAIZ"],["9C",18,"MUHAMMAD AZWAR ANNAS"],["9C",19,"MUHAMMAD FAHAD AKMAL"],["9C",20,"MUHAMMAD IBNU SABIL"],["9C",21,"NABILA NIKEN RAMADHANI"],["9C",22,"NIKO APRILIA SAPUTRA"],["9C",23,"RANUM HABIBATUN NISA"],["9C",24,"REBECCA AYURI ALICIA"],["9C",25,"RIZQI LEONAL MESSI"],["9C",26,"SELA IRRA SETIAWATI"],["9C",27,"SEPTIANA LAILATUL NASYIFA"],["9C",28,"SILVIA AZKA DEWI"],["9C",29,"SINTYA FARANISA HAKIM"],["9C",30,"ZAHIRA SYIFA AMANDA"],["9C",31,"ZUHROTUL AINI"],["9C",32,"ZYAHROTUZ SHITA"],["9D",1,"ADIL WAHYU AWAN"],["9D",2,"ADRIAN RAHENDRA PRIYAMBODO"],["9D",3,"AHMAD NUR KHOIR"],["9D",4,"AISYAH PUTRI FATKHUROHMAH"],["9D",5,"ALIFAH KHAIRUNISA"],["9D",6,"ARDAN FARDIANSAH"],["9D",7,"AURELIO RIZKY PRATAMA"],["9D",8,"ELANG FREDIYANOVA"],["9D",9,"EVELYN REINDA PUTRI"],["9D",10,"GUNTUR DESSANDI"],["9D",11,"GUSTI PUTRA RAMADHAN"],["9D",12,"IJTIHAD NUR MUFIDAH"],["9D",13,"ISMAIL FALAH"],["9D",14,"KAILA AZ ZAHRA"],["9D",15,"M. NUGIE PRATAMA"],["9D",16,"MOZA TALITHA RIZKIKA ZUHURA"],["9D",17,"MUFTIFATUL FADHILA IHSYA"],["9D",18,"MUHAMMAD ADITIA DWI SAPUTRA"],["9D",19,"NABILA KUSUMA DEWI LESTARI"],["9D",20,"NAJWA AZZARINKHA ANGELY"],["9D",21,"RIFQI IZATULLAH"],["9D",22,"RISMA CRISA PUTRI"],["9D",23,"SABIAN BAYU ARDIAN WICAKSONO"],["9D",24,"SALWA NUR ANISA"],["9D",25,"SOFA SEPTIYANA"],["9D",26,"SYLVIANA NADHIFAH"],["9D",27,"THALITA OKTAVIA NUR AINI"],["9D",28,"TIARA DINI SAPUTRI"],["9D",29,"VINNA CALISTA SEPTYARA PUTRI"],["9D",30,"YOHANES CRISTIANO NULE"],["9D",31,"YUSUF MAHARDIKA"],["9D",32,"ZAENAL MUSTAQIM"],["9E",1,"ACMAD REYHAN FAUZI"],["9E",2,"AFRIL ANANDA ANGGRAENI"],["9E",3,"ALIFA PUTRI RAHMADANI"],["9E",4,"ALKHALIFI BARRA RAMADHAN"],["9E",5,"ARTGANTA DARMAWAN"],["9E",6,"ASYIFA ZAHRADANI PUTRI"],["9E",7,"AULIA RAMADHANI NURYANTO"],["9E",8,"BIAN AZZAEKA"],["9E",9,"DANIO ZULFIKAR"],["9E",10,"FATMA INDAH SETIYANI"],["9E",11,"HAFIZA ANUGRAH JANNATUL FIRDAUS"],["9E",12,"JAUZZA AKKEELA AZZALIA"],["9E",13,"KANAYA PUTRI RAHMASYANIA"],["9E",14,"KHOLIFATUL MAULIDA NUR FIRDAUSI"],["9E",15,"LEANDRA NUZULUL RAMADHANI"],["9E",16,"MARFIN ELLAN SETIAWAN"],["9E",17,"MUHAMMAD ALDIRA REHAN"],["9E",18,"MUHAMMAD FAHRI HALILINTAR"],["9E",19,"MUHAMMAD RIDWAN SATRIA WARDANA"],["9E",20,"NEYSHELA DWI ARIFIYANI"],["9E",21,"NITA ANISA"],["9E",22,"NOFI ARDIANSAH"],["9E",23,"NUR KAMILA FAIZAH"],["9E",24,"PANDU WIJAYA"],["9E",25,"RAFFASYA RONO NAUFAL ALFARIZQY"],["9E",26,"RAHMAD WAHID SALSA"],["9E",27,"REGINA CAHYA BUNGA AMANTA"],["9E",28,"RIZKI PURNOMO"],["9E",29,"SATRIA FIRMAN SYAH"],["9E",30,"SYERA AN NADIA"]];
-const cleanStr=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
-function findMaster(nama,kelas){const cn=cleanStr(nama),ck=String(kelas??'').trim().toUpperCase();return MASTER_SISWA.find(m=>m[0]===ck&&cleanStr(m[2])===cn)||null}
+const DEFAULT_MASTER=[["9A",1,"ADINDA MEISYA PUTRI"],["9A",2,"ADINDA PUTRI NOVA ELIANTI"],["9A",3,"AHMAD FIRAS FAIQ"],["9A",4,"ANANTASYA KUSUMAWARDANI ADITYA"],["9A",5,"ASYIFA MAULIDYA RAHMA"],["9A",6,"AURELLITA APRILIANI"],["9A",7,"DESTA ZAYYAN ANDRIYA PUTRA"],["9A",8,"FADHILA CALLYSTA PUTRI"],["9A",9,"FAUZAN DZIKRI"],["9A",10,"FREDI DWI WICAKSONO"],["9A",11,"IRAWAN RIZKI RAMADHAN"],["9A",12,"ISNI RAHMA SEPTIANI"],["9A",13,"JASEN TAN KITSEN"],["9A",14,"KARAISSA ARDENIA RAKHMAD"],["9A",15,"KAYLA SEPTYANDITA"],["9A",16,"KHOIRUL AZZAM"],["9A",17,"LUCKY TIO SAPUTRA"],["9A",18,"MAELANI AYU LESTARI"],["9A",19,"MAHARDIKA EZRA PRATAMA"],["9A",20,"MUHAMMAD ALDYANO RIZQI SAPUTRA"],["9A",21,"MUHAMMAD FAHRI AL ASRORI"],["9A",22,"M. LUTHFY OKTOVIANSYAH"],["9A",23,"MUHAMMAD SYAHID"],["9A",24,"NABILAH JANA ANASTASYA"],["9A",25,"NADHIRA NASYA NIRVANA"],["9A",26,"NATANAYLA INDIRA NURAINI"],["9A",27,"NAWWAR HIBBAN JAMALUDDIN"],["9A",28,"NAZIHA RADISTASYARIFA"],["9A",29,"NIZAM ARIEL FRISTIAWAN"],["9A",30,"NUR FIKRI MAULANA"],["9A",31,"TORIKOH KHABIBI"],["9A",32,"ZAFRAN ARASYAD"],["9B",1,"ABYAN HABIB ALFAROSSI"],["9B",2,"ACHMAD FACHTIR"],["9B",3,"AHMAD FUADY MUHTAROM"],["9B",4,"APRISKA DEA RAHMADHANI"],["9B",5,"ANANDA DEVA SETIYANTO"],["9B",6,"ANANDA VALEN FEBRIAN"],["9B",7,"APRILIA CAHAYA ISANI"],["9B",8,"CINDY AULIA"],["9B",9,"FAREN WIRA NAYAKA"],["9B",10,"FAVIAN YUDHA RASENDRIYA"],["9B",11,"FIRHODOTUL AWALIYAH"],["9B",12,"HAYU FAYYAZA"],["9B",13,"IBRA MAULANA FIRMANSAH"],["9B",14,"IQBAL MASHULIL MAULA"],["9B",15,"JALIL RIZQULLAH"],["9B",16,"KIRANA AZZALEA ALMAIRA"],["9B",17,"LIVIANA ZIKA AULIA"],["9B",18,"M DIVO NAUFAL RAMADHANI"],["9B",19,"MALIDA DESTYA PUTRI"],["9B",20,"MELVIN DELIFRANCE JONATAN RAKHA AL FATIH"],["9B",21,"MILA DIVATUL HUSNA"],["9B",22,"MUHAMMAD FARRAS HAKIM"],["9B",23,"MUHAMMAD FATIR"],["9B",24,"MUHAMMAD KHOIRUL ANWAR"],["9B",25,"MUHAMMAD SAKHA NAEWA"],["9B",26,"NABILA NUR AULIA"],["9B",27,"NABILA SYIFA AIZAHRANI"],["9B",28,"NAYAKA QUEENA PUTRI SISWANTO"],["9B",29,"RIZQULLAH KEYSHA IMANI"],["9B",30,"SILVIA ALFIZZAHRA"],["9B",31,"TSAMARA FAURA SHALFA"],["9B",32,"YUDHA SURYA PERWIRA"],["9C",1,"AFIKA JUHITA ANGELICK"],["9C",2,"ALFATAH RIFKYAN PUTRA"],["9C",3,"ARSAKHA ANNUR VIRENDRA"],["9C",4,"ARYA HARJA MUKTI"],["9C",5,"ATHA INPHALOSA"],["9C",6,"ATHAYA AZFI AZIS"],["9C",7,"CHALISTA FARANIA PUTRI"],["9C",8,"DWI ARYA BA'ARIF"],["9C",9,"FADILA AINURROCHMAH"],["9C",10,"JAUHAR TAUKHID YUSUF WICAKSONO"],["9C",11,"KAMILA ELVINA"],["9C",12,"KENZIE JAVAS NISCALA"],["9C",13,"KHORIB AL BUKHORI"],["9C",14,"MEYSHA ADELLIA RAMADHANI"],["9C",15,"MUHAMAD DAVA SAPUTRA"],["9C",16,"MUHAMAD FAJAR PRADIPTA"],["9C",17,"MUHAMMAD AHYAR AL FAIZ"],["9C",18,"MUHAMMAD AZWAR ANNAS"],["9C",19,"MUHAMMAD FAHAD AKMAL"],["9C",20,"MUHAMMAD IBNU SABIL"],["9C",21,"NABILA NIKEN RAMADHANI"],["9C",22,"NIKO APRILIA SAPUTRA"],["9C",23,"RANUM HABIBATUN NISA"],["9C",24,"REBECCA AYURI ALICIA"],["9C",25,"RIZQI LEONAL MESSI"],["9C",26,"SELA IRRA SETIAWATI"],["9C",27,"SEPTIANA LAILATUL NASYIFA"],["9C",28,"SILVIA AZKA DEWI"],["9C",29,"SINTYA FARANISA HAKIM"],["9C",30,"ZAHIRA SYIFA AMANDA"],["9C",31,"ZUHROTUL AINI"],["9C",32,"ZYAHROTUZ SHITA"],["9D",1,"ADIL WAHYU AWAN"],["9D",2,"ADRIAN RAHENDRA PRIYAMBODO"],["9D",3,"AHMAD NUR KHOIR"],["9D",4,"AISYAH PUTRI FATKHUROHMAH"],["9D",5,"ALIFAH KHAIRUNISA"],["9D",6,"ARDAN FARDIANSAH"],["9D",7,"AURELIO RIZKY PRATAMA"],["9D",8,"ELANG FREDIYANOVA"],["9D",9,"EVELYN REINDA PUTRI"],["9D",10,"GUNTUR DESSANDI"],["9D",11,"GUSTI PUTRA RAMADHAN"],["9D",12,"IJTIHAD NUR MUFIDAH"],["9D",13,"ISMAIL FALAH"],["9D",14,"KAILA AZ ZAHRA"],["9D",15,"M. NUGIE PRATAMA"],["9D",16,"MOZA TALITHA RIZKIKA ZUHURA"],["9D",17,"MUFTIFATUL FADHILA IHSYA"],["9D",18,"MUHAMMAD ADITIA DWI SAPUTRA"],["9D",19,"NABILA KUSUMA DEWI LESTARI"],["9D",20,"NAJWA AZZARINKHA ANGELY"],["9D",21,"RIFQI IZATULLAH"],["9D",22,"RISMA CRISA PUTRI"],["9D",23,"SABIAN BAYU ARDIAN WICAKSONO"],["9D",24,"SALWA NUR ANISA"],["9D",25,"SOFA SEPTIYANA"],["9D",26,"SYLVIANA NADHIFAH"],["9D",27,"THALITA OKTAVIA NUR AINI"],["9D",28,"TIARA DINI SAPUTRI"],["9D",29,"VINNA CALISTA SEPTYARA PUTRI"],["9D",30,"YOHANES CRISTIANO NULE"],["9D",31,"YUSUF MAHARDIKA"],["9D",32,"ZAENAL MUSTAQIM"],["9E",1,"ACMAD REYHAN FAUZI"],["9E",2,"AFRIL ANANDA ANGGRAENI"],["9E",3,"ALIFA PUTRI RAHMADANI"],["9E",4,"ALKHALIFI BARRA RAMADHAN"],["9E",5,"ARTGANTA DARMAWAN"],["9E",6,"ASYIFA ZAHRADANI PUTRI"],["9E",7,"AULIA RAMADHANI NURYANTO"],["9E",8,"BIAN AZZAEKA"],["9E",9,"DANIO ZULFIKAR"],["9E",10,"FATMA INDAH SETIYANI"],["9E",11,"HAFIZA ANUGRAH JANNATUL FIRDAUS"],["9E",12,"JAUZZA AKKEELA AZZALIA"],["9E",13,"KANAYA PUTRI RAHMASYANIA"],["9E",14,"KHOLIFATUL MAULIDA NUR FIRDAUSI"],["9E",15,"LEANDRA NUZULUL RAMADHANI"],["9E",16,"MARFIN ELLAN SETIAWAN"],["9E",17,"MUHAMMAD ALDIRA REHAN"],["9E",18,"MUHAMMAD FAHRI HALILINTAR"],["9E",19,"MUHAMMAD RIDWAN SATRIA WARDANA"],["9E",20,"NEYSHELA DWI ARIFIYANI"],["9E",21,"NITA ANISA"],["9E",22,"NOFI ARDIANSAH"],["9E",23,"NUR KAMILA FAIZAH"],["9E",24,"PANDU WIJAYA"],["9E",25,"RAFFASYA RONO NAUFAL ALFARIZQY"],["9E",26,"RAHMAD WAHID SALSA"],["9E",27,"REGINA CAHYA BUNGA AMANTA"],["9E",28,"RIZKI PURNOMO"],["9E",29,"SATRIA FIRMAN SYAH"],["9E",30,"SYERA AN NADIA"]];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const sortMaster=arr=>[...arr].sort((a,b)=>(KS.indexOf(a[0])-KS.indexOf(b[0]))||(Number(a[1])-Number(b[1])));
+function loadLocalMaster(){try{const raw=JSON.parse(lsg('master_siswa')||'null');if(Array.isArray(raw)&&raw.length){const p=raw.map(x=>[String(x[0]??x.k).trim().toUpperCase(),Number(x[1]??x.a),String(x[2]??x.n).trim()]).filter(x=>x[0]&&x[2]);if(p.length)return sortMaster(p)}}catch(e){}return sortMaster(DEFAULT_MASTER)}
+let MASTER_SISWA=loadLocalMaster(),masterLoaded=!!lsg('master_siswa');
+const cleanStr=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
+function findMaster(nama,kelas){const cn=cleanStr(nama),ck=String(kelas??'').trim().toUpperCase();return MASTER_SISWA.find(m=>m[0]===ck&&cleanStr(m[2])===cn)||null}
+async function saveMaster(arr){MASTER_SISWA=sortMaster(arr);masterLoaded=true;lss('master_siswa',JSON.stringify(MASTER_SISWA));
+ if(DB){await AU;await DB.ref('master_siswa').set(MASTER_SISWA.map(([k,a,n])=>({k,a:Number(a),n:String(n)})))}}
 document.documentElement.dataset.t=lsg('t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 function th(){const r=document.documentElement,n=r.dataset.t==='dark'?'light':'dark';r.dataset.t=n;lss('t',n)}
 let S=JSON.parse(lsg('sess')||'null'),ST={xp:0,prog:{},lb:[]},T=null,tab='s',fk='',page='home',bab=0,GL=[],GU=[],KN=null;
-if(S){const _m=findMaster(S.nama,S.kelas);if(_m){S.nama=_m[2];S.absen=_m[1];lss('sess',JSON.stringify(S))}else{S=null;lss('sess',null)}}
+function syncSessionWithMaster(){if(!S||!masterLoaded)return;const _m=findMaster(S.nama,S.kelas);if(_m){if(S.nama!==_m[2]||S.absen!==_m[1]){S.nama=_m[2];S.absen=_m[1];lss('sess',JSON.stringify(S))}}else{out()}}
+syncSessionWithMaster();
+if(DB){AU.then(()=>DB.ref('master_siswa').on('value',snap=>{const v=snap.val();masterLoaded=true;
+ if(Array.isArray(v)&&v.length){const p=v.map(x=>Array.isArray(x)?[String(x[0]).trim().toUpperCase(),Number(x[1]),String(x[2]).trim()]:[String(x.k).trim().toUpperCase(),Number(x.a),String(x.n).trim()]).filter(x=>x[0]&&x[2]);
+  if(p.length){MASTER_SISWA=sortMaster(p);lss('master_siswa',JSON.stringify(MASTER_SISWA));syncSessionWithMaster();if(page==='guru'&&T&&tab==='m')gmPaint();if(page==='guru'&&T&&tab==='h')ghFill()}}
+ else{syncSessionWithMaster()}})).catch(()=>{masterLoaded=true;syncSessionWithMaster()})}else{masterLoaded=true;syncSessionWithMaster()}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3200)};
 const api=(a,d)=>fetch(API,{method:'POST',body:JSON.stringify({a,id:S&&S.id,sid:S&&S.sid,...d})}).then(r=>r.json());
 async function call(a,d){try{const r=await api(a,d);if(r.kicked){forceOut();return null}if(!r.ok){toast(r.err==='Aksi tidak dikenal'?'Apps Script belum diperbarui. Deploy ulang dengan versi baru.':r.err||'Gagal');return null}return r}catch(e){toast('Koneksi gagal, coba lagi');return null}}
@@ -487,7 +504,7 @@ guru(){if(!T)return $('#app').innerHTML=`
     </div>
     <div class="lp-hero lg-info">
       <h3>Khusus guru</h3>
-      <p>Atur jadwal &amp; kunci materi tiap bab, reset pelanggaran keluar tab, kelola data siswa, dan unduh CSV nilai.</p>
+      <p>Atur jadwal &amp; kunci materi tiap bab, kelola data resmi siswa, reset pelanggaran keluar tab, dan unduh CSV nilai.</p>
     </div>
   </div>
 </div>`;
@@ -495,7 +512,10 @@ guru(){if(!T)return $('#app').innerHTML=`
 
 async function doLogin(){const nm=$('#ln').value,kl=$('#lk').value;
  if(!cleanStr(nm)||!kl)return toast('Isi Kelas dan Nama Lengkap');
- const m=findMaster(nm,kl);
+ let m=findMaster(nm,kl);
+ if(!m&&DB&&!masterLoaded){try{await AU;const v=(await DB.ref('master_siswa').get()).val();masterLoaded=true;
+  if(Array.isArray(v)&&v.length){const p=v.map(x=>Array.isArray(x)?[String(x[0]).trim().toUpperCase(),Number(x[1]),String(x[2]).trim()]:[String(x.k).trim().toUpperCase(),Number(x.a),String(x.n).trim()]).filter(x=>x[0]&&x[2]);
+   if(p.length){MASTER_SISWA=sortMaster(p);lss('master_siswa',JSON.stringify(MASTER_SISWA));m=findMaster(nm,kl)}}}catch(e){}}
  if(!m){const byName=MASTER_SISWA.find(x=>cleanStr(x[2])===cleanStr(nm));
   return toast(byName?'Kelas tidak sesuai dengan daftar resmi untuk nama tersebut.':'Nama lengkap atau kelas tidak sesuai daftar resmi. Periksa kembali ejaan nama lengkapmu.')}
  const r=await call('login',{id:0,sid:0,nama:m[2],absen:m[1],kelas:m[0]});if(!r)return;
@@ -527,17 +547,24 @@ const lst=x=>{if(!x)return '🔓 Terbuka';if(x.k)return '🔒 Dikunci';
  if(x.b&&KNOW<x.b)return '⏳ Dibuka '+fmt(x.b)+(x.t?' · tutup '+fmt(x.t):'');
  if(x.t&&KNOW>=x.t)return '🔒 Ditutup otomatis '+fmt(x.t);
  return '🔓 Terbuka'+(x.t?' sampai '+fmt(x.t):'')};
-let GQ='',GF='',UF='tunggu',UB=0;
-const GT={h:['🏠','Dashboard Guru','Ringkasan kelas dan pintasan ke semua fitur.'],s:['👥','Data Siswa','Pantau progres dan status online. Tambah, ubah, atau hapus siswa.'],u:['✍️','Nilai Uraian','Beri nilai dan komentar pada jawaban uraian.'],k:['🔒','Kunci dan Jadwal Bab','Atur bab yang boleh dibuka tiap kelas, termasuk jadwal otomatis.']};
+let GQ='',GF='',UF='tunggu',UB=0,MQ='',MK='9A';
+const GT={
+ h:['🏠','Dashboard Guru','Ringkasan kelas dan pintasan ke semua fitur.'],
+ m:['📋','Data Resmi Siswa','Edit nama, kelas, absen, atau tambah/hapus siswa resmi untuk login.'],
+ s:['👥','Data Siswa','Pantau progres dan status online. Tambah, ubah, atau hapus siswa.'],
+ u:['✍️','Nilai Uraian','Beri nilai dan komentar pada jawaban uraian.'],
+ k:['🔒','Kunci dan Jadwal Bab','Atur bab yang boleh dibuka tiap kelas, termasuk jadwal otomatis.']
+};
 const gm=(f,x)=>f==='online'?!!x.on:f==='remidi'?x.rm>0:f==='pel'?Object.values(x.pb||{}).some(v=>v.pel):f==='belum'?(x.m+x.l===0):true;
 function gGo(t){tab=t;gt()}
 function gFilt(f){GF=f;GQ='';fk='';gGo('s')}
 function gOut(){T=null;tab='h';render()}
 function gt(){const g=GT[tab];
- $('#gb').innerHTML=`<div class="gbar">${tab==='h'?'':'<button class="sb" onclick="gGo(\'h\')">← Dashboard</button>'}<div class="gtl"><b>${g[0]} ${g[1]}</b><small>${g[2]}</small></div>${tab==='h'?'<button class="sb o" onclick="gOut()">Keluar</button>':`<div class="fw">${['s','u','k'].map(t=>`<button class="sb ${t===tab?'':'o'}" title="${GT[t][1]}" onclick="gGo('${t}')">${GT[t][0]}</button>`).join('')}</div>`}</div><div id="gx"></div>`;
+ $('#gb').innerHTML=`<div class="gbar">${tab==='h'?'':'<button class="sb" onclick="gGo(\'h\')">← Dashboard</button>'}<div class="gtl"><b>${g[0]} ${g[1]}</b><small>${g[2]}</small></div>${tab==='h'?'<button class="sb o" onclick="gOut()">Keluar</button>':`<div class="fw">${['m','s','u','k'].map(t=>`<button class="sb ${t===tab?'':'o'}" title="${GT[t][1]}" onclick="gGo('${t}')">${GT[t][0]}</button>`).join('')}</div>`}</div><div id="gx"></div>`;
  const x=$('#gx');
  if(tab==='h'){x.innerHTML=dashHtml();gh()}
- else if(tab==='s'){x.innerHTML=`<div id="gst" class="bento"></div><div class="c"><input id="gq" placeholder="🔍 Cari nama siswa" value="${esc(GQ)}" oninput="GQ=this.value;paint()"><div id="gch"></div><button class="b g" onclick="gSyncMaster()">🔄 Sinkronisasi Data Siswa (158 Resmi)</button><button class="b" onclick="gForm()">+ Tambah siswa</button><button class="b o" id="bcsv" onclick="gCsv(fk)">⬇ Unduh CSV Nilai Bab 1–5</button></div><div id="gl"></div>`;gl()}
+ else if(tab==='m'){x.innerHTML=`<div id="mst" class="bento"></div><div class="c"><input id="mq" placeholder="🔍 Cari nama atau nomor absen resmi..." value="${esc(MQ)}" oninput="MQ=this.value;gmPaint()"><div id="mch"></div><button class="b g" onclick="gmForm(-1)">+ Tambah Siswa Resmi</button><button class="b" onclick="gmBulkForm()">📝 Edit Massal per Kelas (Copy-Paste)</button><button class="b o" onclick="gSyncMaster()">🔄 Sinkronkan Daftar Resmi ke Data Nilai Server</button><button class="b o" onclick="gmResetDefault()">↺ Reset ke Daftar Awal (158 Siswa)</button></div><div id="ml"></div>`;gmPaint()}
+ else if(tab==='s'){x.innerHTML=`<div id="gst" class="bento"></div><div class="c"><input id="gq" placeholder="🔍 Cari nama siswa" value="${esc(GQ)}" oninput="GQ=this.value;paint()"><div id="gch"></div><button class="b g" onclick="gGo('m')">📋 Kelola / Edit Data Resmi Siswa (${MASTER_SISWA.length})</button><button class="b" onclick="gForm()">+ Tambah siswa</button><button class="b o" id="bcsv" onclick="gCsv(fk)">⬇ Unduh CSV Nilai Bab 1–5</button></div><div id="gl"></div>`;gl()}
  else if(tab==='u'){x.innerHTML='<div id="gst" class="bento"></div><div class="c"><div id="gch"></div></div><div id="gl"></div>';gu()}
  else{x.innerHTML='<div id="gl"></div>';gk()}}
 const dashHtml=()=>`<div class="bento"><div class="bt pr w2"><div><span class="k">PANTAUAN KELAS</span><h2 style="margin:2px 0;color:inherit;font-size:1.4rem">Selamat datang, Guru PAI</h2><p>Lihat kondisi kelas sekilas, lalu pilih menu di bawah.</p></div></div>
@@ -546,14 +573,82 @@ const dashHtml=()=>`<div class="bento"><div class="bt pr w2"><div><span class="k
 <div class="bt t2" onclick="gGo('u')"><span class="k">✍️ MENUNGGU DINILAI</span><div><span class="v" id="d3">…</span><p>jawaban uraian</p></div></div>
 <div class="bt t4" onclick="gFilt('remidi')"><span class="k">🔁 PERLU REMIDI</span><div><span class="v" id="d4">…</span><p>siswa di bawah KKM</p></div></div>
 <div class="bt" onclick="gFilt('pel')"><span class="k">⚠ KELUAR HALAMAN</span><div><span class="v" id="d5">…</span><p>siswa tercatat saat ulangan</p></div></div>
-<div class="bt dk"><span class="k">JUMLAH PER KELAS</span><div class="fw" id="d6"></div></div>
+<div class="bt dk" onclick="gGo('m')"><span class="k">DAFTAR RESMI LOGIN</span><div><span class="v" id="d7">${MASTER_SISWA.length}</span><p>ketuk untuk edit</p></div></div>
 <h2>Menu</h2>
-<div class="bt w2 ac t3" onclick="gSyncMaster()"><div class="ti">🔄</div><div><h3>Sinkronisasi Data Siswa (158 Resmi)</h3><p>Sesuaikan nama, kelas, dan absen di aplikasi ke 158 data resmi tanpa menghilangkan progres/nilai anak.</p></div></div>
+<div class="bt w2 ac pr" onclick="gGo('m')"><div class="ti">📋</div><div><h3>Edit Data Resmi Siswa (<span id="d7b">${MASTER_SISWA.length}</span>)</h3><p>Tambah siswa baru, ubah nama/kelas/absen resmi, atau hapus siswa langsung dari sini.</p></div></div>
 <div class="bt w2 ac" onclick="gGo('s')"><div class="ti">👥</div><div><h3>Data Siswa</h3><p>Pantau progres, nilai, dan status online tiap siswa. Tambah, ubah, hapus, atau reset XP.</p></div></div>
 <div class="bt w2 ac t2" onclick="gGo('u')"><div class="ti">✍️</div><div><h3>Nilai Uraian</h3><p>Baca jawaban uraian siswa, beri nilai 0 sampai 100 dan komentar.</p></div></div>
 <div class="bt w2 ac t3" onclick="gGo('k')"><div class="ti">🔒</div><div><h3>Kunci dan Jadwal Bab</h3><p>Buka atau tutup bab per kelas. Bisa dijadwalkan tutup otomatis, misalnya seminggu.</p></div></div>
 <div class="bt w2 ac t4" onclick="gCsv('')"><div class="ti">📊</div><div><h3>Unduh CSV Nilai (Bab 1–5)</h3><p>Ekspor nilai UH Bab 1–5 (kosong otomatis 0), rata-rata UH, dan kolom Nilai PSAS sesuai daftar resmi.</p></div></div>
 <div class="bt w2 ac" onclick="gBackup()"><div class="ti">💾</div><div><h3>Cadangkan ke Spreadsheet</h3><p>Salin semua data dari Firebase ke Spreadsheet sekarang. Otomatis juga tiap 5 menit.</p></div></div></div>`;
+
+/* Kelola Data Resmi Siswa (MASTER_SISWA) */
+function nextAbsenFor(k){const nums=MASTER_SISWA.filter(m=>m[0]===k).map(m=>Number(m[1])||0);return (nums.length?Math.max(...nums):0)+1}
+function gmPaint(){if(tab!=='m'||!$('#ml'))return;
+ $('#mst').innerHTML=`<div class="bt pr w2"><span class="k">📋 TOTAL SISWA RESMI</span><div><span class="v">${MASTER_SISWA.length}</span><p>aktif untuk login siswa</p></div></div>`+
+  KS.slice(0,2).map((k,idx)=>`<div class="bt ${idx?'t3':'t2'}" onclick="MK='${k}';gmPaint()"><span class="k">KELAS ${k}</span><div><span class="v">${MASTER_SISWA.filter(m=>m[0]===k).length}</span><p>siswa resmi</p></div></div>`).join('');
+ const chips=[['','Semua ('+MASTER_SISWA.length+')'],...KS.map(k=>[k,k+' ('+MASTER_SISWA.filter(m=>m[0]===k).length+')'])];
+ $('#mch').innerHTML=`<small class="mut"><b>Filter Kelas</b></small><div class="fw">${chips.map(([k,t])=>`<button class="fc ${MK===k?'on':''}" onclick="MK='${k}';gmPaint()">${t}</button>`).join('')}</div>`;
+ const q=MQ.trim().toLowerCase();
+ const rows=MASTER_SISWA.map((m,idx)=>({m,idx})).filter(({m})=>(!MK||m[0]===MK)&&(!q||m[2].toLowerCase().includes(q)||String(m[1])===q));
+ $('#ml').innerHTML=rows.length?`<div class="c"><table class="tb tb-m"><tr><th>Abs</th><th>Nama Lengkap Resmi</th><th>Kelas</th><th>Aksi</th></tr>${rows.map(({m,idx})=>`<tr><td>${m[1]}</td><td><b>${esc(m[2])}</b></td><td><span class="tagc">${m[0]}</span></td><td><button class="mb-act" onclick="gmForm(${idx})">Edit</button><button class="mb-act del" onclick="gmDel(${idx})">Hapus</button></td></tr>`).join('')}</table></div>`:'<div class="c"><p class="mut">Tidak ada siswa resmi yang cocok dengan pencarian ini.</p></div>'}
+function gmForm(idx){const isEdit=idx>=0,cur=isEdit?MASTER_SISWA[idx]:[MK||'9A',nextAbsenFor(MK||'9A'),''];
+ md(`<h3>${isEdit?'✏️ Edit Siswa Resmi':'➕ Tambah Siswa Resmi'}</h3>
+ <p class="mut"><small>${isEdit?'Perubahan nama, kelas, atau absen akan otomatis diperbarui di halaman login dan akun nilai siswa.':'Siswa baru akan langsung bisa login menggunakan Kelas dan Nama Lengkap ini.'}</small></p>
+ <label class="lp-lbl">Kelas</label>
+ <select id="m_kl" ${isEdit?'':'onchange="$(\'#m_ab\').value=nextAbsenFor(this.value)"'}>${opts(cur[0])}</select>
+ <label class="lp-lbl">Nomor Absen</label>
+ <input id="m_ab" type="number" min="1" placeholder="Nomor absen" value="${cur[1]}">
+ <label class="lp-lbl">Nama Lengkap Siswa</label>
+ <input id="m_nm" placeholder="Contoh: AHMAD FIRAS FAIQ" value="${esc(cur[2])}" onkeydown="if(event.key==='Enter')gmSave(${idx})">
+ <button class="b g" id="bm_sv" onclick="gmSave(${idx})">Simpan Perubahan</button>
+ <button class="b o" onclick="mc()">Batal</button>`)}
+async function gmSave(idx){const kl=$('#m_kl').value.trim().toUpperCase(),ab=Number($('#m_ab').value),nm=String($('#m_nm').value||'').trim().replace(/\s+/g,' ');
+ if(!kl||!ab||ab<1||!nm)return toast('Lengkapi Kelas, Nomor Absen, dan Nama Lengkap');
+ const dupName=MASTER_SISWA.findIndex((m,i)=>i!==idx&&m[0]===kl&&cleanStr(m[2])===cleanStr(nm));
+ if(dupName>=0)return toast('Nama siswa tersebut sudah terdaftar di kelas '+kl);
+ const dupAbs=MASTER_SISWA.findIndex((m,i)=>i!==idx&&m[0]===kl&&Number(m[1])===ab);
+ if(dupAbs>=0)return toast('Nomor absen '+ab+' di kelas '+kl+' sudah dipakai oleh '+MASTER_SISWA[dupAbs][2]);
+ const btn=$('#bm_sv');if(btn)btn.disabled=true;
+ const old=idx>=0?[...MASTER_SISWA[idx]]:null;
+ const next=[...MASTER_SISWA];
+ if(idx>=0)next[idx]=[kl,ab,nm];else next.push([kl,ab,nm]);
+ try{await saveMaster(next)}catch(e){toast('Gagal menyimpan ke server');if(btn)btn.disabled=false;return}
+ // Selaraskan juga dengan data akun siswa di server agar XP/nilai tetap terhubung
+ try{if(!GL.length){const r=await G('tlist',{kelas:''});if(r)GL=r.s}
+  let rec=null;
+  if(old){rec=GL.find(x=>x.kelas===old[0]&&cleanStr(x.nama)===cleanStr(old[2]))||GL.find(x=>x.kelas===old[0]&&Number(x.absen)===Number(old[1]))}
+  if(!rec){rec=GL.find(x=>x.kelas===kl&&cleanStr(x.nama)===cleanStr(nm))}
+  await G('tsave',{s:{id:rec?rec.id:'',nama:nm,absen:ab,kelas:kl}});
+  const r2=await G('tlist',{kelas:''});if(r2)GL=r2.s;
+ }catch(e){}
+ mc();gmPaint();toast(idx>=0?'Data resmi siswa diperbarui ✓':'Siswa resmi berhasil ditambahkan ✓')}
+async function gmDel(idx){const m=MASTER_SISWA[idx];if(!m)return;
+ if(!confirm(`Hapus "${m[2]}" (Kelas ${m[0]}, Absen ${m[1]}) dari daftar resmi login?\n\nSiswa tidak akan bisa login lagi dengan nama ini. Data nilai lama di server tidak ikut terhapus kecuali dihapus di menu Data Siswa.`))return;
+ const next=MASTER_SISWA.filter((_,i)=>i!==idx);
+ try{await saveMaster(next);gmPaint();toast(m[2]+' dihapus dari daftar resmi ✓')}catch(e){toast('Gagal menghapus data')}}
+function gmBulkForm(){const k0=MK||'9A';
+ const getLines=k=>MASTER_SISWA.filter(m=>m[0]===k).sort((a,b)=>a[1]-b[1]).map(m=>m[2]).join('\n');
+ md(`<h3>📝 Edit Massal per Kelas</h3>
+ <p class="mut"><small>Pilih kelas, lalu ubah atau tempel (<i>paste</i>) daftar nama siswa. Setiap baris otomatis menjadi nomor absen 1, 2, 3, dst.</small></p>
+ <label class="lp-lbl">Pilih Kelas</label>
+ <select id="bk_kl" onchange="$('#bk_txt').value=MASTER_SISWA.filter(m=>m[0]===this.value).sort((a,b)=>a[1]-b[1]).map(m=>m[2]).join('\\n')">${opts(k0)}</select>
+ <label class="lp-lbl">Daftar Nama Siswa (1 baris = 1 siswa)</label>
+ <textarea id="bk_txt" rows="12" placeholder="1 baris 1 nama siswa...">${esc(getLines(k0))}</textarea>
+ <button class="b g" id="bk_sv" onclick="gmBulkSave()">Simpan Daftar Kelas Ini</button>
+ <button class="b o" onclick="mc()">Batal</button>`)}
+async function gmBulkSave(){const kl=$('#bk_kl').value.trim().toUpperCase();
+ const lines=$('#bk_txt').value.split(/\r?\n/).map(s=>s.replace(/^\d+[\.\)\-\s]+/,'').trim().replace(/\s+/g,' ')).filter(Boolean);
+ if(!lines.length)return toast('Daftar nama tidak boleh kosong');
+ const seen=new Set();
+ for(const nm of lines){const cn=cleanStr(nm);if(seen.has(cn))return toast('Ada nama ganda di daftar: '+nm);seen.add(cn)}
+ const btn=$('#bk_sv');if(btn)btn.disabled=true;
+ const others=MASTER_SISWA.filter(m=>m[0]!==kl);
+ const updated=lines.map((nm,i)=>[kl,i+1,nm]);
+ try{await saveMaster([...others,...updated]);MK=kl;mc();gmPaint();toast(`Daftar resmi kelas ${kl} (${updated.length} siswa) tersimpan ✓`)}catch(e){toast('Gagal menyimpan daftar kelas');if(btn)btn.disabled=false}}
+async function gmResetDefault(){if(!confirm('Kembalikan daftar resmi siswa ke data awal (158 siswa)? Perubahan yang pernah dibuat pada daftar resmi akan ditimpa.'))return;
+ try{await saveMaster(DEFAULT_MASTER);gmPaint();toast('Daftar resmi dikembalikan ke 158 siswa awal ✓')}catch(e){toast('Gagal mereset daftar resmi')}}
+
 const csvEsc=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const normNm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\b(muhammad|muhamad|m)\b/g,'muh').replace(/\s+/g,' ').trim();
 const scCnt=x=>{const p=Object.values(x.pb||{}).reduce((a,v)=>a+(v.m?1:0)+(v.l?1:0),0);const u=Object.values(x.ub||{}).reduce((a,v)=>a+(v&&v.n?1:0),0);return p+u+(x.xp>0?1:0)};
@@ -592,14 +687,14 @@ async function gSyncMaster(){toast('Memeriksa data siswa di server…');const r=
  const toDelete=unmatched.filter(p=>p.sc===0&&!(p.x.xp>0));
  const keptExtra=unmatched.filter(p=>p.sc>0||(p.x.xp>0));
  SYNC_PLAN={toUpdate,toCreate,toDelete,keptExtra};
- md(`<h3>🔄 Sinkronisasi 158 Siswa Resmi</h3>
- <p>Data lama akan disesuaikan ke daftar resmi <b>tanpa menghapus progres, XP, nilai UH, maupun jawaban uraian anak</b>:</p>
- <p>• <b>${toUpdate.length}</b> akun lama diselaraskan ke nama/kelas/absen resmi (progres aman)<br>
-• <b>${toCreate.length}</b> siswa resmi baru ditambahkan ke daftar<br>
+ md(`<h3>🔄 Sinkronisasi ${MASTER_SISWA.length} Siswa Resmi</h3>
+ <p>Data di server akan disesuaikan ke daftar resmi saat ini <b>tanpa menghapus progres, XP, nilai UH, maupun jawaban uraian anak</b>:</p>
+ <p>• <b>${toUpdate.length}</b> akun diselaraskan ke nama/kelas/absen resmi (progres aman)<br>
+• <b>${toCreate.length}</b> siswa resmi baru ditambahkan ke server<br>
 • <b>${toDelete.length}</b> baris duplikat kosong dibersihkan</p>
  ${keptExtra.length?`<p class="mut"><small>Catatan: ${keptExtra.length} akun luar daftar yang memiliki nilai (${keptExtra.map(p=>esc(p.x.nama)+' '+p.x.kelas+'#'+p.x.absen).join(', ')}) tidak dihapus otomatis demi keamanan data.</small></p>`:''}
  <p id="syncst" class="ok"></p>
- ${(toUpdate.length+toCreate.length+toDelete.length)?`<button class="b g" id="bsync" onclick="runSyncMaster()">Jalankan Sinkronisasi Sekarang</button>`:'<p class="ok">Semua 158 data siswa sudah sinkron ✓</p>'}
+ ${(toUpdate.length+toCreate.length+toDelete.length)?`<button class="b g" id="bsync" onclick="runSyncMaster()">Jalankan Sinkronisasi Sekarang</button>`:'<p class="ok">Semua '+MASTER_SISWA.length+' data siswa sudah sinkron ✓</p>'}
  <button class="b o" onclick="mc()">Tutup</button>`)}
 async function runSyncMaster(){if(!SYNC_PLAN)return;const {toUpdate,toCreate,toDelete}=SYNC_PLAN,btn=$('#bsync'),st=$('#syncst');
  if(btn)btn.disabled=true;
@@ -608,7 +703,7 @@ async function runSyncMaster(){if(!SYNC_PLAN)return;const {toUpdate,toCreate,toD
  for(const m of toUpdate)await step(()=>G('tsave',{s:{id:m.rec.id,nama:m.nm,absen:m.ab,kelas:m.kl}}));
  for(const m of toCreate)await step(()=>G('tsave',{s:{id:'',nama:m.nm,absen:m.ab,kelas:m.kl}}));
  for(const p of toDelete)await step(()=>G('tdel',{id:p.x.id}));
- SYNC_PLAN=null;mc();toast('Sinkronisasi 158 siswa resmi selesai ✓');tab==='h'?gh():gl()}
+ SYNC_PLAN=null;mc();toast('Sinkronisasi '+MASTER_SISWA.length+' siswa resmi selesai ✓');tab==='h'?gh():tab==='m'?gmPaint():gl()}
 async function gCsv(k=''){if(!GL.length){const r=await G('tlist',{kelas:''});if(!r)return;GL=r.s}
  const {mList}=matchMasterPlan(GL);
  const rows=mList.filter(m=>!k||m.kl===k);
@@ -623,8 +718,7 @@ async function gCsv(k=''){if(!GL.length){const r=await G('tlist',{kelas:''});if(
  toast('File CSV berhasil diunduh ✓')}
 async function gh(){const [a,b]=await Promise.all([G('tlist',{kelas:''}),G('turaian',{kelas:''})]);if(!a||tab!=='h')return;GL=a.s;KN=a.n||null;if(b)GU=b.u;gListen();ghFill()}
 function ghFill(){if(tab!=='h'||!$('#d1'))return;GL.forEach(x=>Object.assign(x,pq(x)));const set=(i,v)=>{const e=$('#'+i);if(e)e.textContent=v};
- set('d1',GL.length);set('d2',GL.filter(x=>x.on).length);set('d3',GU.filter(u=>u.nilai==='').length);set('d4',GL.filter(x=>x.rm>0).length);set('d5',GL.filter(x=>gm('pel',x)).length);
- $('#d6').innerHTML=KS.map(k=>`<span class="fc2">${k}: ${GL.filter(x=>x.kelas===k).length}</span>`).join('')}
+ set('d1',GL.length);set('d2',GL.filter(x=>x.on).length);set('d3',GU.filter(u=>u.nilai==='').length);set('d4',GL.filter(x=>x.rm>0).length);set('d5',GL.filter(x=>gm('pel',x)).length);set('d7',MASTER_SISWA.length);set('d7b',MASTER_SISWA.length)}
 async function gl(){const r=await G('tlist',{kelas:''});if(!r)return;GL=r.s;KN=r.n||null;gListen();paint()}
 function paint(){if(tab==='h')return ghFill();if(tab!=='s'||!$('#gl'))return;GL.forEach(x=>Object.assign(x,pq(x)));
  const bc=$('#bcsv');if(bc)bc.textContent='⬇ Unduh CSV Nilai Bab 1–5'+(fk?' (Kelas '+fk+')':' (Semua Kelas)');
