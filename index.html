@@ -457,7 +457,7 @@ const G=(a,d)=>call(a,{token:T,kelas:fk,id:0,sid:0,...d});
 const md=h=>{const m=$('#md');m.innerHTML=`<div>${h}</div>`;m.hidden=false;m.onclick=e=>{if(e.target===m)mc()}};
 const mc=()=>{$('#md').hidden=true};
 function gForm(i){const x=i>=0?GL[i]:{nama:'',absen:'',kelas:fk||'9A',id:''};
- md(`<h3>${x.id?'Edit siswa':'Tambah siswa'}</h3><input id="gn" placeholder="Nama siswa" value="${esc(x.nama)}"><input id="ga" type="number" min="1" placeholder="Nomor absen" value="${esc(x.absen)}"><select id="gc">${opts(x.kelas)}</select><input id="gi" type="hidden" value="${x.id)}"><button class="b" onclick="gSave()">Simpan</button><button class="b o" onclick="mc()">Batal</button>`)}
+ md(`<h3>${x.id?'Edit siswa':'Tambah siswa'}</h3><input id="gn" placeholder="Nama siswa" value="${esc(x.nama)}"><input id="ga" type="number" min="1" placeholder="Nomor absen" value="${esc(x.absen)}"><select id="gc">${opts(x.kelas)}</select><input id="gi" type="hidden" value="${x.id}"><button class="b" onclick="gSave()">Simpan</button><button class="b o" onclick="mc()">Batal</button>`)}
 const pc=x=>Math.round(Object.values(x.pb||{}).reduce((a,v)=>a+(v.m?1:0)+(v.l?1:0),0)*5);
 const bt=x=>`<table class="tb"><tr><th>Bab</th><th>Materi</th><th>Ulangan</th><th>Uraian</th><th>Keluar</th></tr>${CH.map((c,i)=>{const n=i+1,v=(x.pb||{})[n]||{},u=(x.ub||{})[n];
  return `<tr><td>${n}</td><td>${v.m?'✓':'-'}</td><td>${v.l?(v.n==null?'✓':`<b class="${v.n<KKM?'no':'ok'}">${v.n}</b>`):'-'}</td><td>${u?(u.n?Math.round(u.s/u.n):'<small>menunggu</small>'):'-'}</td><td>${v.pel?`<b class="no">${v.pel}</b>`:'-'}</td></tr>`}).join('')}</table>`;
