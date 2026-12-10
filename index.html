@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Modul PAI Kelas 9</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbf6ea;--cd:#fff;--ink:#0f1f3d;--mut:#5b6578;--hd:#0f1f3d;--ac:#0f1f3d;--em:#0f7a5a;--gd:#c9a227;--ln:#e6dcc3}
@@ -120,7 +123,7 @@ h1,h2,h3{color:var(--pr)}.mut,small{color:var(--mut)}
 .b:hover{filter:brightness(.97)}.b:active{transform:scale(.98)}
 .b.g{background:var(--pr);color:var(--onpr);box-shadow:none}
 .b.o{background:transparent;color:var(--pr);border:1.5px solid var(--ln)}
-.b:disabled{opacity:.55}
+.b:disabled{opacity:.65;cursor:wait}
 input,select,textarea{border:1.5px solid var(--ln);border-radius:16px;background:var(--sf);color:var(--ink)}
 input:focus,select:focus,textarea:focus{border-color:var(--pr);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 25%,transparent)}
 .opt{border:1.5px solid var(--ln);border-radius:16px;background:var(--sf);cursor:pointer}
@@ -252,7 +255,11 @@ async function saveMaster(arr){MASTER_SISWA=sortMaster(arr);masterLoaded=true;co
  await DB.ref(MASTER_REF).set({data:json,ts:now})}
 document.documentElement.dataset.t=lsg('t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 function th(){const r=document.documentElement,n=r.dataset.t==='dark'?'light':'dark';r.dataset.t=n;lss('t',n)}
-let S=JSON.parse(lsg('sess')||'null'),ST={xp:0,prog:{},lb:[]},T=null,tab='s',fk='',page='home',bab=0,GL=[],GU=[],KN=null;
+let S=JSON.parse(lsg('sess')||'null');
+function loadCachedState(){if(!S)return {xp:0,prog:{},lb:[],lock:{}};try{const c=JSON.parse(lsg('st_'+S.id)||'null');if(c&&c.prog)return c}catch(e){}return {xp:0,prog:{},lb:[],lock:{}}}
+function saveCachedState(st){if(!S||!st)return;lss('st_'+S.id,JSON.stringify({xp:st.xp||0,prog:st.prog||{},lb:st.lb||[],lock:st.lock||{}}))}
+let ST=loadCachedState(),T=null,tab='s',fk='',page='home',bab=0,GL=[],GU=[],KN=null,warmed=0;
+function warmApi(){if(warmed)return;warmed=1;fetch(API,{method:'POST',body:'{"a":"ping"}'}).catch(()=>{})}
 function syncSessionWithMaster(){if(!S||!masterLoaded)return;const _m=findMaster(S.nama,S.kelas);if(_m){if(S.nama!==_m[2]||S.absen!==_m[1]){S.nama=_m[2];S.absen=_m[1];lss('sess',JSON.stringify(S))}}else{out()}}
 function applyRemoteMaster(v){const parsed=parseMasterVal(v);masterLoaded=true;if(!parsed||parsed.ts<masterTs)return;
  masterTs=parsed.ts;MASTER_SISWA=parsed.list;lss('master_siswa',JSON.stringify(MASTER_SISWA));syncSessionWithMaster();
@@ -264,27 +271,28 @@ const api=(a,d)=>fetch(API,{method:'POST',body:JSON.stringify({a,id:S&&S.id,sid:
 async function call(a,d){try{const r=await api(a,d);if(r.kicked){forceOut();return null}if(!r.ok){toast(r.err==='Aksi tidak dikenal'?'Apps Script belum diperbarui. Deploy ulang dengan versi baru.':r.err||'Gagal');return null}return r}catch(e){toast('Koneksi gagal, coba lagi');return null}}
 function forceOut(){toast('Akun dipakai di perangkat lain. Silakan masuk lagi.');out(1)}
 function out(f){if(pref){pref.child('sid').off();DB.ref('.info/connected').off();if(!f)pref.update({on:false,t:TS});pref.onDisconnect().cancel();pref=null;lis=0}
- S=null;lss('sess',null);page='home';render()}
+ if(S)lss('st_'+S.id,null);S=null;lss('sess',null);ST={xp:0,prog:{},lb:[],lock:{}};page='home';render()}
 const KKM=75,RM=n=>P(n).l&&+P(n).n<KKM,LK=n=>!!(ST.lock&&ST.lock[n]),P=n=>ST.prog[n]||{},LV=x=>Math.floor(x/30)+1;
 const RB=[1,2,3,4,5,6,7,8,9,10],pct=()=>Math.round(RB.reduce((a,n)=>a+(P(n).m?1:0)+(P(n).l?1:0),0)*5);
 const BD=[[10,'Langkah Awal'],[100,'Pelajar Rajin'],[200,'Penuntut Ilmu'],[300,'Khatam Modul']];
 const NAV=[['home','🏠 Dashboard'],['materi','📖 Materi'],['latihan','☑️ Ulangan Harian'],['lm','✏️ Latihan Materi'],['progres','🏆 Progres Belajar'],['guru','👤 Laman Guru']];
-function go(p,b){
+function go(p,b,skip){
  if(!S&&p!=='home'&&p!=='guru'){toast('Silakan masuk terlebih dahulu untuk membuka menu ini.');return}
- page=p;bab=b||0;render();scrollTo(0,0);hb(1);pres()}
+ page=p;bab=b||0;render(skip);scrollTo(0,0);if(!skip)hb(1);pres()}
 function hb(ev){if(S)api('hb',{bab,page,ev}).then(r=>r.kicked&&forceOut()).catch(()=>{})}
 setInterval(()=>{if(pref)pref.update({t:TS})},30000);
 setInterval(()=>{if(page==='guru'&&T&&tab==='s')gl()},10000);
 setInterval(()=>{if(page==='guru'&&T&&tab==='s')paint()},5000);
-async function load(){const r=await call('state');if(r)ST=r}
-function render(){qoff();$('#app').onchange=$('#app').oninput=null;
+async function load(){const r=await call('state');if(r){ST=r;saveCachedState(r)}return r}
+async function bgRefresh(p,fn){const prev=JSON.stringify(ST);const r=await load();if(r&&page===p&&JSON.stringify(ST)!==prev)fn()}
+function render(skip){qoff();$('#app').onchange=$('#app').oninput=null;
  const cur=page==='bab'?'materi':page==='quiz'?'latihan':page;
  const isOut=!S&&!T;
  const navList=isOut?NAV.filter(n=>n[0]!=='progres'):NAV.filter(n=>n[0]!=='guru');
  $('#nav').innerHTML=navList.map(n=>{const i=n[1].indexOf(' ');return `<a class="${cur===n[0]?'on':''}" onclick="go('${n[0]}')"><span class="ni">${n[1].slice(0,i)}</span><span>${n[1].slice(i+1)}</span></a>`}).join('');
  $('#mn').innerHTML=`<a onclick="$('#mn').classList.remove('open');go('guru')">🎓 Laman Guru</a>`+(S?`<a onclick="out()">🚪 Keluar: ${esc(S.nama)} (${S.kelas}/${S.absen})</a>`:'');$('#mn').classList.remove('open');
  document.body.classList.toggle('out',isOut);
- if(!S&&page!=='guru')return V.login();V[page==='bab'?'bab':page]()}
+ if(!S&&page!=='guru')return V.login();V[page==='bab'?'bab':page](skip)}
 const opts=s=>KS.map(k=>`<option ${k===s?'selected':''}>${k}</option>`).join('');
 const podium=()=>{const L=ST.lb||[],me=x=>!!(S&&x&&x.nama===S.nama&&x.kelas===S.kelas),CC=['#ffd54a','#ffffff','#5ad1c7','#ff7a90','#9ab8ff','#ffb86b'];
  const col=(k,c)=>{const x=L[k],n=k+1,ini=x?esc(String(x.nama).trim().charAt(0)).toUpperCase():'?';
@@ -394,7 +402,7 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 function certTile(){const n=[1,2,3,4,5].filter(b=>P(b).m&&P(b).l&&+P(b).n>=KKM).length;
  return `<div class="bt t2 w2 cw"><div><span class="k">🎓 SERTIFIKAT BAB 1 – 5</span><p>${n} dari 5 bab selesai (ulangan minimal ${KKM})</p></div><div class="pg"><i style="width:${n*20}%"></i></div>${certOk()?'<button class="b g" onclick="unduhSert()">⬇ Unduh Sertifikat dan Transkrip</button>':'<span class="tag">🔒 Belum memenuhi syarat</span>'}</div>`}
 const lkTag=n=>`<span class="tag">🔒 Terkunci</span><small>${lkText(n)}</small>`;
-const HOME=async()=>{await load();const x=pct(),nx=RB.map(n=>!P(n).m?['materi',n]:!P(n).l?['latihan',n]:0).find(Boolean),md_=RB.filter(n=>P(n).m).length,ud=RB.filter(n=>P(n).l&&+P(n).n>=KKM).length;
+function paintHome(){const x=pct(),nx=RB.map(n=>!P(n).m?['materi',n]:!P(n).l?['latihan',n]:0).find(Boolean),md_=RB.filter(n=>P(n).m).length,ud=RB.filter(n=>P(n).l&&+P(n).n>=KKM).length;
  $('#app').innerHTML=`<div class="bento"><div class="bt pr w2"><div><span class="k">ASSALAMU’ALAIKUM</span><h2 style="margin:2px 0 0;color:inherit;font-size:1.5rem">Halo, ${esc(S.nama)}!</h2><p>Kelas ${S.kelas} · absen ${S.absen}</p></div>${nx?`<button class="b" style="background:var(--onpr);color:var(--pr)" onclick="go('${nx[0]==='materi'?'bab':'quiz'}',${nx[1]})">Lanjutkan Bab ${nx[1]} ➜</button>`:'<p><b>Semua bab selesai. Barakallah!</b></p>'}</div>
 <div class="bt"><span class="k">⭐ XP</span><div><span class="v">${ST.xp}</span><p>dari 300</p></div></div>
 <div class="bt t3"><span class="k">🌙 LEVEL</span><div><span class="v">${LV(ST.xp)}</span><p>naik tiap 30 XP</p></div></div>
@@ -402,16 +410,20 @@ const HOME=async()=>{await load();const x=pct(),nx=RB.map(n=>!P(n).m?['materi',n
 <div class="bt t4" onclick="go('materi')"><div class="ti">📖</div><div><h3>Materi Belajar</h3><p>${md_} dari 10 selesai</p></div></div>
 <div class="bt dk" onclick="go('latihan')"><div class="ti">📝</div><div><h3>Ulangan Harian</h3><p>${ud} dari 10 tuntas</p></div></div>
 <div class="bt" onclick="go('lm')"><div class="ti">🧠</div><div><h3>Latihan Materi</h3><p>Berlatih bebas, tanpa nilai</p></div></div>
-${certTile()}</div>${podium()}`};
-const MATERI=async()=>{await load();$('#app').innerHTML=`<div class="bento m">${CH.map((c,i)=>{const n=i+1,s=P(n).m;
- return `${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="bt${i<5?'':' t4'}"${LK(n)?'':` onclick="go('bab',${n})"`}><div class="ti">${c.e}</div><div><span class="k">BAB ${n}</span><div class="tt">${c.t}</div></div>${LK(n)?lkTag(n):`<span class="tag ${s?'ok':''}">${s?'✓ Selesai':'Belum selesai'}</span>`}</div>`}).join('')}</div>`};
-const LATIHAN=async()=>{await load();$('#app').innerHTML=`<div class="c"><b>Ulangan Harian</b><p class="mut">Wajib menyelesaikan bacaan materi (+10 XP) sebelum mengerjakan ulangan. KKM ${KKM}, nilai di bawah ${KKM} perlu remidi dan bisa diulang.</p></div><div class="bento m">${CH.map((c,i)=>{const n=i+1,p=P(n);
- return `${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="bt${i<5?'':' t4'}"${LK(n)?'':p.m?` onclick="go('quiz',${n})"`:` onclick="toast('Baca dan selesaikan materi Bab ${n} dulu (+10 XP)');go('bab',${n})"`}><div class="ti">${c.e}</div><div><span class="k">ULANGAN BAB ${n}</span><div class="tt">${c.t}</div></div>${LK(n)?lkTag(n):!p.m?'<span class="tag">📖 Baca materi dulu</span>':p.l?`<span class="tag ${RM(n)?'no':'ok'}">${RM(n)?'Nilai '+p.n+' · Remidi':'✓ Tuntas · '+p.n}</span>`:'<span class="tag ok">🔓 Siap dikerjakan</span>'}</div>`}).join('')}</div>`};
-const PROGRES=async()=>{await load();const x=pct();$('#app').innerHTML=`<div class="bento"><div class="bt pr w2"><div><span class="k">LEVEL ${LV(ST.xp)}</span><span class="v">${ST.xp} XP</span></div><div class="pg"><i style="width:${x}%"></i></div><p>Progres belajar ${x}%</p></div>
+${certTile()}</div>${podium()}`}
+const HOME=skip=>{paintHome();if(!skip)bgRefresh('home',paintHome)};
+function paintMateri(){$('#app').innerHTML=`<div class="bento m">${CH.map((c,i)=>{const n=i+1,s=P(n).m;
+ return `${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="bt${i<5?'':' t4'}"${LK(n)?'':` onclick="go('bab',${n})"`}><div class="ti">${c.e}</div><div><span class="k">BAB ${n}</span><div class="tt">${c.t}</div></div>${LK(n)?lkTag(n):`<span class="tag ${s?'ok':''}">${s?'✓ Selesai':'Belum selesai'}</span>`}</div>`}).join('')}</div>`}
+const MATERI=skip=>{paintMateri();if(!skip)bgRefresh('materi',paintMateri)};
+function paintLatihan(){$('#app').innerHTML=`<div class="c"><b>Ulangan Harian</b><p class="mut">Wajib menyelesaikan bacaan materi (+10 XP) sebelum mengerjakan ulangan. KKM ${KKM}, nilai di bawah ${KKM} perlu remidi dan bisa diulang.</p></div><div class="bento m">${CH.map((c,i)=>{const n=i+1,p=P(n);
+ return `${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="bt${i<5?'':' t4'}"${LK(n)?'':p.m?` onclick="go('quiz',${n})"`:` onclick="toast('Baca dan selesaikan materi Bab ${n} dulu (+10 XP)');go('bab',${n})"`}><div class="ti">${c.e}</div><div><span class="k">ULANGAN BAB ${n}</span><div class="tt">${c.t}</div></div>${LK(n)?lkTag(n):!p.m?'<span class="tag">📖 Baca materi dulu</span>':p.l?`<span class="tag ${RM(n)?'no':'ok'}">${RM(n)?'Nilai '+p.n+' · Remidi':'✓ Tuntas · '+p.n}</span>`:'<span class="tag ok">🔓 Siap dikerjakan</span>'}</div>`}).join('')}</div>`}
+const LATIHAN=skip=>{paintLatihan();if(!skip)bgRefresh('latihan',paintLatihan)};
+function paintProgres(){const x=pct();$('#app').innerHTML=`<div class="bento"><div class="bt pr w2"><div><span class="k">LEVEL ${LV(ST.xp)}</span><span class="v">${ST.xp} XP</span></div><div class="pg"><i style="width:${x}%"></i></div><p>Progres belajar ${x}%</p></div>
 <div class="bt t2 w2"><span class="k">BADGE</span><div>${BD.map(b=>`<span class="bd ${ST.xp>=b[0]?'':'x'}">${b[1]}</span>`).join('')}</div></div>
 ${certTile()}
 ${CH.map((c,i)=>{const n=i+1,p=P(n);return `${i%5?'':`<h2>Semester ${i/5+1}</h2>`}<div class="bt t1"><span class="k">BAB ${n}</span><div class="tt">${c.t}</div><div><span class="tag ${p.m?'ok':''}">Materi ${p.m?'✓':'-'}</span> <span class="tag ${p.l?(RM(n)?'no':'ok'):''}">Ulangan ${p.l?p.n:'-'}</span></div></div>`}).join('')}</div>
-<div class="c"><h3>Leaderboard</h3>${ST.lb.map((x,i)=>`<p class="rk"><span>${i+1}. ${esc(x.nama)} <small>${x.kelas}</small></span><span class="sk"><b>${x.skor} poin</b><small>XP ${x.xp} · Nilai ${x.nilai}</small></span></p>`).join('')||'<p class="mut">Belum ada data.</p>'}</div>`};
+<div class="c"><h3>Leaderboard</h3>${ST.lb.map((x,i)=>`<p class="rk"><span>${i+1}. ${esc(x.nama)} <small>${x.kelas}</small></span><span class="sk"><b>${x.skor} poin</b><small>XP ${x.xp} · Nilai ${x.nilai}</small></span></p>`).join('')||'<p class="mut">Belum ada data.</p>'}</div>`}
+const PROGRES=skip=>{paintProgres();if(!skip)bgRefresh('progres',paintProgres)};
 async function certPage(){const im=await loadImg('sertifikat.webp'),cv=document.createElement('canvas');cv.width=1536;cv.height=1024;const c=cv.getContext('2d');c.drawImage(im,0,0);
  c.fillStyle='#15305c';c.textAlign='center';ft(c,S.nama,785,486,740,48);ft(c,tglNow(),1100,860,190,24);
  c.strokeStyle='#15305c';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(925,943);c.lineTo(1195,943);c.stroke();
@@ -444,8 +456,8 @@ async function unduhSert(){if(!certOk())return toast('Syarat sertifikat belum te
  }catch(e){toast('Gagal membuat sertifikat. Pastikan sertifikat.webp dan latar-transkrip.webp ada di folder yang sama.')}}
 
 const V={
-async lm(){await load();await BKP;lmRender()},
-login(){$('#app').innerHTML=`
+async lm(skip){await BKP;lmRender();if(!skip)bgRefresh('lm',lmRender)},
+login(){warmApi();$('#app').innerHTML=`
 <div class="lp-top">
   <div class="lp-hero">
     <h1>LMS PAI Kelas 9</h1>
@@ -465,7 +477,7 @@ login(){$('#app').innerHTML=`
     <label class="lp-lbl" for="ln">Nama lengkap</label>
     <input id="ln" placeholder="Contoh: Ahmad Firas Faiq" autocomplete="name" onkeydown="if(event.key==='Enter')doLogin()">
     <div class="lp-btns">
-      <button class="b lp-btn-p" onclick="doLogin()">Masuk ke Dashboard</button>
+      <button class="b lp-btn-p" id="blogin" onclick="doLogin()">Masuk ke Dashboard</button>
       <button class="b lp-btn-s" onclick="go('guru')">Masuk sebagai Guru</button>
     </div>
   </div>
@@ -484,8 +496,8 @@ login(){$('#app').innerHTML=`
     <p>Raih nilai minimal <b>75</b> (+20 XP) dan bersaing di <b>Podium Juara</b> (40% XP + 60% UH).</p>
   </div>
 </div>`},
-async home(){await HOME()},
-async materi(){await MATERI()},
+home(skip){HOME(skip)},
+materi(skip){MATERI(skip)},
 bab(){const c=CH[bab-1];if(LK(bab))return lockMsg();const doneM=!!P(bab).m,doneL=!!P(bab).l;$('#app').innerHTML=`<div class="c hero"><div style="font-size:2.4rem">${c.e}</div><h2>Bab ${bab}. ${c.t}</h2></div>
 <div class="c"><h3>Tujuan pembelajaran</h3>${c.tj.map(x=>`<p>• ${x}</p>`).join('')}</div>
 <div class="c"><h3>Peta konsep</h3>${c.pk.map(x=>`<span class="chip">${x}</span>`).join(' ➜ ')}</div>
@@ -496,11 +508,11 @@ ${doneM
   ? `<p class="ok">✅ Materi selesai (+10 XP telah diklaim)</p><button class="b g" onclick="go('quiz',${bab})">📝 ${doneL?(RM(bab)?'Kerjakan Remidi Ulangan Harian':'Lihat Status Ulangan Harian'):'Lanjut Kerjakan Ulangan Harian ➜'}</button>`
   : `<button class="b g" onclick="fin(${bab})">✅ Selesai Membaca Materi (+10 XP)</button><p class="mut"><small>🔒 Selesaikan membaca materi dan klaim +10 XP terlebih dahulu untuk membuka Ulangan Harian.</small></p>`
 }</div>`},
-async latihan(){await LATIHAN()},
+latihan(skip){LATIHAN(skip)},
 async quiz(){const c=CH[bab-1];await BKP;if(LK(bab))return lockMsg();if(!P(bab).m)return $('#app').innerHTML=`<div class="c"><h3>📖 Baca Materi Terlebih Dahulu</h3><p>Kamu wajib menyelesaikan bacaan materi Bab ${bab} dan mengklaim +10 XP sebelum mengerjakan Ulangan Harian.</p><button class="b g" onclick="go('bab',${bab})">📖 Baca Materi Bab ${bab}</button><button class="b o" onclick="go('latihan')">Kembali</button></div>`;if((!P(bab).l||RM(bab))&&NEED[bab]&&!BK[bab])return $('#app').innerHTML='<div class="c"><p class="no">Bank soal belum termuat. Pastikan bank-soal.html ada di folder yang sama dengan index.html.</p></div>';if(P(bab).l&&!RM(bab))return $('#app').innerHTML=`<div class="c"><h3>Ulangan Harian Bab ${bab}</h3><p class="ok">Tuntas. Nilai pilihan ganda: ${P(bab).n} (minimal ${KKM}). Jawaban uraian sudah dikirim ke guru.</p><button class="b o" onclick="go('latihan')">Kembali</button></div>`;
  $('#app').innerHTML=`<h2>Ulangan Harian Bab ${bab}</h2><p id="sv" class="mut">Jawaban tersimpan otomatis.</p>${RM(bab)?`<div class="c"><b class="no">Remidi</b><p>Nilai pilihan ganda sebelumnya ${P(bab).n} (di bawah ${KKM}). Kerjakan lagi untuk memperbaiki. Nilai terbaik yang dipakai.</p></div>`:''}${qs().map(qh).join('')}
 ${c.Q.u.map((q,i)=>`<div class="c"><b>Uraian ${i+1}. ${q}</b><textarea id="u${i}" rows="4" placeholder="Tulis jawabanmu"></textarea></div>`).join('')}<button class="b g" onclick="sendQ()">${RM(bab)?'Kirim jawaban remidi':'Kirim jawaban (+20 XP)'}</button>`;qon();await restore()},
-async progres(){await PROGRES()},
+progres(skip){PROGRES(skip)},
 guru(){if(!T)return $('#app').innerHTML=`
 <div class="lg-wrap">
   <h1 class="lg-title">Laman Guru</h1>
@@ -521,21 +533,29 @@ guru(){if(!T)return $('#app').innerHTML=`
 </div>`;
  $('#app').innerHTML='<div id="gb"></div>';gt()}};
 
-async function doLogin(){const nm=$('#ln').value,kl=$('#lk').value;
+async function doLogin(){const btn=$('#blogin');if(btn&&btn.disabled)return;
+ const nm=$('#ln').value,kl=$('#lk').value;
  if(!cleanStr(nm)||!kl)return toast('Isi Kelas dan Nama Lengkap');
- let m=findMaster(nm,kl);
- if(!m&&DB&&!masterLoaded){try{await AU;
-  const s=await DB.ref(MASTER_REF).get();applyRemoteMaster(s.val());
-  m=findMaster(nm,kl)}catch(e){}}
- if(!m){const byName=MASTER_SISWA.find(x=>cleanStr(x[2])===cleanStr(nm));
-  return toast(byName?'Kelas tidak sesuai dengan daftar resmi untuk nama tersebut.':'Nama lengkap atau kelas tidak sesuai daftar resmi. Periksa kembali ejaan nama lengkapmu.')}
- const r=await call('login',{id:0,sid:0,nama:m[2],absen:m[1],kelas:m[0]});if(!r)return;
- S={id:r.id,sid:r.sid,nama:m[2],kelas:m[0],absen:m[1]};lss('sess',JSON.stringify(S));ST=r;go('home')}
-async function fin(n){const r=await call('finish',{bab:n});if(r){ST=r;toast(r.gain?'🎉 +'+r.gain+' XP! Materi selesai, silakan lanjut Ulangan Harian.':'Materi sudah tercatat selesai ✓');go('bab',n)}}
+ const setBusy=b=>{if(!btn)return;btn.disabled=b;btn.textContent=b?'⏳ Sedang masuk…':'Masuk ke Dashboard'};
+ setBusy(true);
+ try{
+  let m=findMaster(nm,kl);
+  if(!m&&DB&&!masterLoaded){try{await AU;
+   const s=await DB.ref(MASTER_REF).get();applyRemoteMaster(s.val());
+   m=findMaster(nm,kl)}catch(e){}}
+  if(!m){setBusy(false);const byName=MASTER_SISWA.find(x=>cleanStr(x[2])===cleanStr(nm));
+   return toast(byName?'Kelas tidak sesuai dengan daftar resmi untuk nama tersebut.':'Nama lengkap atau kelas tidak sesuai daftar resmi. Periksa kembali ejaan nama lengkapmu.')}
+  const r=await call('login',{id:0,sid:0,nama:m[2],absen:m[1],kelas:m[0]});
+  if(!r){setBusy(false);return}
+  S={id:r.id,sid:r.sid,nama:m[2],kelas:m[0],absen:m[1]};lss('sess',JSON.stringify(S));
+  ST={xp:r.xp||0,prog:r.prog||{},lock:r.lock||{},lb:r.lb||[]};saveCachedState(ST);
+  go('home',0,true)
+ }catch(e){setBusy(false);toast('Terjadi kesalahan, coba lagi')}}
+async function fin(n){const r=await call('finish',{bab:n});if(r){ST=r;saveCachedState(r);toast(r.gain?'🎉 +'+r.gain+' XP! Materi selesai, silakan lanjut Ulangan Harian.':'Materi sudah tercatat selesai ✓');go('bab',n,true)}}
 async function sendQ(f){const c=CH[bab-1],Q=qs(),mc=Q.map(ga),ur=c.Q.u.map((q,i)=>$('#u'+i).value.trim());
  if(!f&&(mc.includes(-1)||ur.some(x=>!x)))return toast('Jawab semua soal dulu');
- const r=await call('quiz',{bab,mc,ur});if(!r)return;qoff();clearTimeout(dT);pend=null;lss('dr_'+S.id+'_'+bab,null);if(DB)AU.then(()=>DB.ref('draft/'+S.id+'/'+bab).remove()).catch(()=>{});ST={xp:r.xp,prog:r.prog,lock:r.lock,lb:r.lb};
- $('#app').innerHTML=`<div class="c hero"><h2>Nilai: ${r.nilai}</h2><p>Benar ${r.benar} dari ${r.total}${r.gain?' · +'+r.gain+' XP':''}</p><p>${r.best<KKM?'Nilai terbaik '+r.best+' masih di bawah '+KKM+'. Kamu bisa remidi lagi dari menu Ulangan Harian.':'Tuntas! Nilai minimal '+KKM+' tercapai.'}</p></div>${r.review.map((v,i)=>`<div class="c"><p class="${v.s>=1?'ok':'no'}">Soal ${i+1}: ${v.s>=1?'Benar':v.s>0?'Sebagian benar':'Salah'}. Kunci: ${fkun(Q[i],v.kunci)}</p><p>${esc(v.bahas)}</p></div>`).join('')}<div class="c"><p>Jawaban uraian dikirim ke guru untuk dinilai.</p><button class="b" onclick="go('latihan')">Selesai</button></div>`}
+ const r=await call('quiz',{bab,mc,ur});if(!r)return;qoff();clearTimeout(dT);pend=null;lss('dr_'+S.id+'_'+bab,null);if(DB)AU.then(()=>DB.ref('draft/'+S.id+'/'+bab).remove()).catch(()=>{});ST={xp:r.xp,prog:r.prog,lock:r.lock,lb:r.lb};saveCachedState(ST);
+ $('#app').innerHTML=`<div class="c hero"><h2>Nilai: ${r.nilai}</h2><p>Benar ${r.benar} dari ${r.total}${r.gain?' · +'+r.gain+' XP':''}</p><p>${r.best<KKM?'Nilai terbaik '+r.best+' masih di bawah '+KKM+'. Kamu bisa remidi lagi dari menu Ulangan Harian.':'Tuntas! Nilai minimal '+KKM+' tercapai.'}</p></div>${r.review.map((v,i)=>`<div class="c"><p class="${v.s>=1?'ok':'no'}">Soal ${i+1}: ${v.s>=1?'Benar':v.s>0?'Sebagian benar':'Salah'}. Kunci: ${fkun(Q[i],v.kunci)}</p><p>${esc(v.bahas)}</p></div>`).join('')}<div class="c"><p>Jawaban uraian dikirim ke guru untuk dinilai.</p><button class="b" onclick="go('latihan',0,true)">Selesai</button></div>`}
 
 async function gLogin(){const r=await call('tlogin',{id:0,sid:0,pw:$('#gp').value});if(r){T=r.token;tab='h';render()}}
 const G=(a,d)=>call(a,{token:T,kelas:fk,id:0,sid:0,...d});
@@ -811,5 +831,5 @@ Q:{m:[{q:'Taj Mahal dibangun pada masa Dinasti...',o:['Safawi','Mughal','Usmani'
 ];
 const IC={'Tujuan pembelajaran':'🎯','Peta konsep':'🗺️','Materi':'📖','Dalil dan terjemahan':'🕋','Contoh penerapan':'💡','Rangkuman':'⭐','Badge':'🏅','Leaderboard':'🏆','Podium Juara':'🏆'};
 new MutationObserver(()=>document.querySelectorAll('#app h3').forEach(h=>{const k=IC[h.textContent];if(k)h.textContent=k+' '+h.textContent})).observe($('#app'),{childList:true});
-render();pres();if(S)load().then(()=>{if(page==='home')V.home()});
+render();pres();
 </script></body></html>
