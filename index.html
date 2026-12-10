@@ -149,7 +149,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pr);outline:0;box-sha
 .ring{--p:0;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--pr) calc(var(--p)*1%),color-mix(in srgb,var(--pr) 22%,transparent) 0);display:grid;place-items:center}
 .ring b{width:64px;height:64px;border-radius:50%;background:var(--t2);display:grid;place-items:center;font-size:1.05rem;color:var(--onprc)}
 
-/* Landing Page & Laman Guru Login (seperti gambar) */
+/* Landing Page & Laman Guru Login */
 .lp-top{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
 @media(min-width:820px){.lp-top{grid-template-columns:1.05fr .95fr;align-items:stretch}}
 .lp-hero{position:relative;overflow:hidden;border-radius:26px;padding:32px 28px;background:linear-gradient(135deg,#1d63dc 0%,#1448b5 100%);color:#fff;display:flex;flex-direction:column;justify-content:center}
@@ -161,7 +161,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--pr);outline:0;box-sha
 .lp-form{border-radius:26px;padding:26px 28px;background:var(--sf);border:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center}
 .lp-form h2{margin:0 0 2px;font-size:1.35rem;color:var(--ink)}
 .lp-form .sub{margin:0 0 16px;font-size:.88rem;color:var(--mut)}
-.lp-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lp-lbl{display:block;font-size:.84rem;font-weight:700;color:var(--ink);margin:4px 0 2px}
 .lp-form input,.lp-form select{margin:2px 0 10px;border-radius:14px;min-height:46px}
 .lp-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
@@ -225,13 +224,13 @@ function pq(x){if(!DB)return{};const p=PR[x.id];return p?{on:!!p.on&&Date.now()+
 const $=s=>document.querySelector(s),KS=['A','B','C','D','E'].map(x=>'9'+x);
 const MASTER_SISWA=[["9A",1,"ADINDA MEISYA PUTRI"],["9A",2,"ADINDA PUTRI NOVA ELIANTI"],["9A",3,"AHMAD FIRAS FAIQ"],["9A",4,"ANANTASYA KUSUMAWARDANI ADITYA"],["9A",5,"ASYIFA MAULIDYA RAHMA"],["9A",6,"AURELLITA APRILIANI"],["9A",7,"DESTA ZAYYAN ANDRIYA PUTRA"],["9A",8,"FADHILA CALLYSTA PUTRI"],["9A",9,"FAUZAN DZIKRI"],["9A",10,"FREDI DWI WICAKSONO"],["9A",11,"IRAWAN RIZKI RAMADHAN"],["9A",12,"ISNI RAHMA SEPTIANI"],["9A",13,"JASEN TAN KITSEN"],["9A",14,"KARAISSA ARDENIA RAKHMAD"],["9A",15,"KAYLA SEPTYANDITA"],["9A",16,"KHOIRUL AZZAM"],["9A",17,"LUCKY TIO SAPUTRA"],["9A",18,"MAELANI AYU LESTARI"],["9A",19,"MAHARDIKA EZRA PRATAMA"],["9A",20,"MUHAMMAD ALDYANO RIZQI SAPUTRA"],["9A",21,"MUHAMMAD FAHRI AL ASRORI"],["9A",22,"M. LUTHFY OKTOVIANSYAH"],["9A",23,"MUHAMMAD SYAHID"],["9A",24,"NABILAH JANA ANASTASYA"],["9A",25,"NADHIRA NASYA NIRVANA"],["9A",26,"NATANAYLA INDIRA NURAINI"],["9A",27,"NAWWAR HIBBAN JAMALUDDIN"],["9A",28,"NAZIHA RADISTASYARIFA"],["9A",29,"NIZAM ARIEL FRISTIAWAN"],["9A",30,"NUR FIKRI MAULANA"],["9A",31,"TORIKOH KHABIBI"],["9A",32,"ZAFRAN ARASYAD"],["9B",1,"ABYAN HABIB ALFAROSSI"],["9B",2,"ACHMAD FACHTIR"],["9B",3,"AHMAD FUADY MUHTAROM"],["9B",4,"APRISKA DEA RAHMADHANI"],["9B",5,"ANANDA DEVA SETIYANTO"],["9B",6,"ANANDA VALEN FEBRIAN"],["9B",7,"APRILIA CAHAYA ISANI"],["9B",8,"CINDY AULIA"],["9B",9,"FAREN WIRA NAYAKA"],["9B",10,"FAVIAN YUDHA RASENDRIYA"],["9B",11,"FIRHODOTUL AWALIYAH"],["9B",12,"HAYU FAYYAZA"],["9B",13,"IBRA MAULANA FIRMANSAH"],["9B",14,"IQBAL MASHULIL MAULA"],["9B",15,"JALIL RIZQULLAH"],["9B",16,"KIRANA AZZALEA ALMAIRA"],["9B",17,"LIVIANA ZIKA AULIA"],["9B",18,"M DIVO NAUFAL RAMADHANI"],["9B",19,"MALIDA DESTYA PUTRI"],["9B",20,"MELVIN DELIFRANCE JONATAN RAKHA AL FATIH"],["9B",21,"MILA DIVATUL HUSNA"],["9B",22,"MUHAMMAD FARRAS HAKIM"],["9B",23,"MUHAMMAD FATIR"],["9B",24,"MUHAMMAD KHOIRUL ANWAR"],["9B",25,"MUHAMMAD SAKHA NAEWA"],["9B",26,"NABILA NUR AULIA"],["9B",27,"NABILA SYIFA AIZAHRANI"],["9B",28,"NAYAKA QUEENA PUTRI SISWANTO"],["9B",29,"RIZQULLAH KEYSHA IMANI"],["9B",30,"SILVIA ALFIZZAHRA"],["9B",31,"TSAMARA FAURA SHALFA"],["9B",32,"YUDHA SURYA PERWIRA"],["9C",1,"AFIKA JUHITA ANGELICK"],["9C",2,"ALFATAH RIFKYAN PUTRA"],["9C",3,"ARSAKHA ANNUR VIRENDRA"],["9C",4,"ARYA HARJA MUKTI"],["9C",5,"ATHA INPHALOSA"],["9C",6,"ATHAYA AZFI AZIS"],["9C",7,"CHALISTA FARANIA PUTRI"],["9C",8,"DWI ARYA BA'ARIF"],["9C",9,"FADILA AINURROCHMAH"],["9C",10,"JAUHAR TAUKHID YUSUF WICAKSONO"],["9C",11,"KAMILA ELVINA"],["9C",12,"KENZIE JAVAS NISCALA"],["9C",13,"KHORIB AL BUKHORI"],["9C",14,"MEYSHA ADELLIA RAMADHANI"],["9C",15,"MUHAMAD DAVA SAPUTRA"],["9C",16,"MUHAMAD FAJAR PRADIPTA"],["9C",17,"MUHAMMAD AHYAR AL FAIZ"],["9C",18,"MUHAMMAD AZWAR ANNAS"],["9C",19,"MUHAMMAD FAHAD AKMAL"],["9C",20,"MUHAMMAD IBNU SABIL"],["9C",21,"NABILA NIKEN RAMADHANI"],["9C",22,"NIKO APRILIA SAPUTRA"],["9C",23,"RANUM HABIBATUN NISA"],["9C",24,"REBECCA AYURI ALICIA"],["9C",25,"RIZQI LEONAL MESSI"],["9C",26,"SELA IRRA SETIAWATI"],["9C",27,"SEPTIANA LAILATUL NASYIFA"],["9C",28,"SILVIA AZKA DEWI"],["9C",29,"SINTYA FARANISA HAKIM"],["9C",30,"ZAHIRA SYIFA AMANDA"],["9C",31,"ZUHROTUL AINI"],["9C",32,"ZYAHROTUZ SHITA"],["9D",1,"ADIL WAHYU AWAN"],["9D",2,"ADRIAN RAHENDRA PRIYAMBODO"],["9D",3,"AHMAD NUR KHOIR"],["9D",4,"AISYAH PUTRI FATKHUROHMAH"],["9D",5,"ALIFAH KHAIRUNISA"],["9D",6,"ARDAN FARDIANSAH"],["9D",7,"AURELIO RIZKY PRATAMA"],["9D",8,"ELANG FREDIYANOVA"],["9D",9,"EVELYN REINDA PUTRI"],["9D",10,"GUNTUR DESSANDI"],["9D",11,"GUSTI PUTRA RAMADHAN"],["9D",12,"IJTIHAD NUR MUFIDAH"],["9D",13,"ISMAIL FALAH"],["9D",14,"KAILA AZ ZAHRA"],["9D",15,"M. NUGIE PRATAMA"],["9D",16,"MOZA TALITHA RIZKIKA ZUHURA"],["9D",17,"MUFTIFATUL FADHILA IHSYA"],["9D",18,"MUHAMMAD ADITIA DWI SAPUTRA"],["9D",19,"NABILA KUSUMA DEWI LESTARI"],["9D",20,"NAJWA AZZARINKHA ANGELY"],["9D",21,"RIFQI IZATULLAH"],["9D",22,"RISMA CRISA PUTRI"],["9D",23,"SABIAN BAYU ARDIAN WICAKSONO"],["9D",24,"SALWA NUR ANISA"],["9D",25,"SOFA SEPTIYANA"],["9D",26,"SYLVIANA NADHIFAH"],["9D",27,"THALITA OKTAVIA NUR AINI"],["9D",28,"TIARA DINI SAPUTRI"],["9D",29,"VINNA CALISTA SEPTYARA PUTRI"],["9D",30,"YOHANES CRISTIANO NULE"],["9D",31,"YUSUF MAHARDIKA"],["9D",32,"ZAENAL MUSTAQIM"],["9E",1,"ACMAD REYHAN FAUZI"],["9E",2,"AFRIL ANANDA ANGGRAENI"],["9E",3,"ALIFA PUTRI RAHMADANI"],["9E",4,"ALKHALIFI BARRA RAMADHAN"],["9E",5,"ARTGANTA DARMAWAN"],["9E",6,"ASYIFA ZAHRADANI PUTRI"],["9E",7,"AULIA RAMADHANI NURYANTO"],["9E",8,"BIAN AZZAEKA"],["9E",9,"DANIO ZULFIKAR"],["9E",10,"FATMA INDAH SETIYANI"],["9E",11,"HAFIZA ANUGRAH JANNATUL FIRDAUS"],["9E",12,"JAUZZA AKKEELA AZZALIA"],["9E",13,"KANAYA PUTRI RAHMASYANIA"],["9E",14,"KHOLIFATUL MAULIDA NUR FIRDAUSI"],["9E",15,"LEANDRA NUZULUL RAMADHANI"],["9E",16,"MARFIN ELLAN SETIAWAN"],["9E",17,"MUHAMMAD ALDIRA REHAN"],["9E",18,"MUHAMMAD FAHRI HALILINTAR"],["9E",19,"MUHAMMAD RIDWAN SATRIA WARDANA"],["9E",20,"NEYSHELA DWI ARIFIYANI"],["9E",21,"NITA ANISA"],["9E",22,"NOFI ARDIANSAH"],["9E",23,"NUR KAMILA FAIZAH"],["9E",24,"PANDU WIJAYA"],["9E",25,"RAFFASYA RONO NAUFAL ALFARIZQY"],["9E",26,"RAHMAD WAHID SALSA"],["9E",27,"REGINA CAHYA BUNGA AMANTA"],["9E",28,"RIZKI PURNOMO"],["9E",29,"SATRIA FIRMAN SYAH"],["9E",30,"SYERA AN NADIA"]];
 const cleanStr=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
-function findMaster(nama,kelas,absen){const cn=cleanStr(nama),ck=String(kelas??'').trim().toUpperCase(),ca=Number(absen);return MASTER_SISWA.find(m=>m[0]===ck&&m[1]===ca&&cleanStr(m[2])===cn)||null}
+function findMaster(nama,kelas){const cn=cleanStr(nama),ck=String(kelas??'').trim().toUpperCase();return MASTER_SISWA.find(m=>m[0]===ck&&cleanStr(m[2])===cn)||null}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 document.documentElement.dataset.t=lsg('t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 function th(){const r=document.documentElement,n=r.dataset.t==='dark'?'light':'dark';r.dataset.t=n;lss('t',n)}
 let S=JSON.parse(lsg('sess')||'null'),ST={xp:0,prog:{},lb:[]},T=null,tab='s',fk='',page='home',bab=0,GL=[],GU=[],KN=null;
-if(S){const _m=findMaster(S.nama,S.kelas,S.absen);if(_m){S.nama=_m[2];lss('sess',JSON.stringify(S))}else{S=null;lss('sess',null)}}
+if(S){const _m=findMaster(S.nama,S.kelas);if(_m){S.nama=_m[2];S.absen=_m[1];lss('sess',JSON.stringify(S))}else{S=null;lss('sess',null)}}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3200)};
 const api=(a,d)=>fetch(API,{method:'POST',body:JSON.stringify({a,id:S&&S.id,sid:S&&S.sid,...d})}).then(r=>r.json());
 async function call(a,d){try{const r=await api(a,d);if(r.kicked){forceOut();return null}if(!r.ok){toast(r.err==='Aksi tidak dikenal'?'Apps Script belum diperbarui. Deploy ulang dengan versi baru.':r.err||'Gagal');return null}return r}catch(e){toast('Koneksi gagal, coba lagi');return null}}
@@ -432,11 +431,9 @@ login(){$('#app').innerHTML=`
   </div>
   <div class="lp-form">
     <h2>Masuk Siswa</h2>
-    <p class="sub">Isi kelas, nomor absen, dan nama sesuai daftar hadir.</p>
-    <div class="lp-row2">
-      <div><label class="lp-lbl" for="lk">Kelas</label><select id="lk">${opts()}</select></div>
-      <div><label class="lp-lbl" for="la">Nomor absen</label><input id="la" type="number" min="1" max="32" placeholder="1"></div>
-    </div>
+    <p class="sub">Isi kelas dan nama lengkap sesuai daftar hadir.</p>
+    <label class="lp-lbl" for="lk">Kelas</label>
+    <select id="lk">${opts()}</select>
     <label class="lp-lbl" for="ln">Nama lengkap</label>
     <input id="ln" placeholder="Contoh: Ahmad Firas Faiq" autocomplete="name" onkeydown="if(event.key==='Enter')doLogin()">
     <div class="lp-btns">
@@ -496,11 +493,11 @@ guru(){if(!T)return $('#app').innerHTML=`
 </div>`;
  $('#app').innerHTML='<div id="gb"></div>';gt()}};
 
-async function doLogin(){const nm=$('#ln').value,ab=$('#la').value,kl=$('#lk').value;
- if(!cleanStr(nm)||!ab)return toast('Isi Nama Lengkap, Nomor Absen, dan Kelas');
- const m=findMaster(nm,kl,ab);
+async function doLogin(){const nm=$('#ln').value,kl=$('#lk').value;
+ if(!cleanStr(nm)||!kl)return toast('Isi Kelas dan Nama Lengkap');
+ const m=findMaster(nm,kl);
  if(!m){const byName=MASTER_SISWA.find(x=>cleanStr(x[2])===cleanStr(nm));
-  return toast(byName?'Kelas atau nomor absen tidak sesuai dengan daftar resmi untuk nama tersebut.':'Nama lengkap, kelas, atau nomor absen tidak sesuai daftar resmi. Periksa kembali ejaan nama lengkapmu.')}
+  return toast(byName?'Kelas tidak sesuai dengan daftar resmi untuk nama tersebut.':'Nama lengkap atau kelas tidak sesuai daftar resmi. Periksa kembali ejaan nama lengkapmu.')}
  const r=await call('login',{id:0,sid:0,nama:m[2],absen:m[1],kelas:m[0]});if(!r)return;
  S={id:r.id,sid:r.sid,nama:m[2],kelas:m[0],absen:m[1]};lss('sess',JSON.stringify(S));ST=r;go('home')}
 async function fin(n){const r=await call('finish',{bab:n});if(r){ST=r;toast(r.gain?'🎉 +'+r.gain+' XP! Materi selesai, silakan lanjut Ulangan Harian.':'Materi sudah tercatat selesai ✓');go('bab',n)}}
